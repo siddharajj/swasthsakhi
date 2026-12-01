@@ -67,6 +67,20 @@ import {
   renderFreeAiSettingsSheet,
   renderMedicationsEditorSheet
 } from './viewsDocsAndAi.js';
+import {
+  MAX_BACKUP_BYTES,
+  MAX_TEXT_PASTE_CHARS,
+  MAX_CHAT_CHARS,
+  clampString,
+  scrubDirectIdentifiers,
+  safeJsonParse,
+  sanitizeImportedVault,
+  validateScanFileMagicBytes,
+  isEncryptedVaultEnvelope,
+  encryptVaultWithPassphrase,
+  decryptVaultWithPassphrase,
+  wipeAllLocalHealthData
+} from './security.js';
 
 const existingUserVault = loadUserVaultOrNull();
 
@@ -189,14 +203,14 @@ function shareOrCopyText(text, toastSuccess = 'Copied to clipboard!') {
   const waUrl = `https://wa.me/?text=${encodeURIComponent(text)}`;
   if (navigator.share) {
     navigator.share({ text }).catch(() => {
-      window.open(waUrl, '_blank', 'noopener');
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
     });
     return;
   }
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(text).then(() => showToast(toastSuccess)).catch(() => {});
   }
-  window.open(waUrl, '_blank', 'noopener');
+  window.open(waUrl, '_blank', 'noopener,noreferrer');
 }
 
 function copyPlainText(text, label = 'Copied!') {
@@ -253,8 +267,8 @@ function renderChrome() {
             ${state.vault.profiles
               .map(
                 (p) => `
-                <button type="button" class="demo-person-chip ${p.id === profile.id ? 'active' : ''}" data-action="select-profile" data-profile-id="${p.id}">
-                  ${escapeHtml(p.name)} (${p.age})
+                <button type="button" class="demo-person-chip ${p.id === profile.id ? 'active' : ''}" data-action="select-profile" data-profile-id="${escapeHtml(p.id)}">
+                  ${escapeHtml(p.name)} (${escapeHtml(p.age)})
                 </button>
               `
               )
@@ -374,7 +388,7 @@ function renderChrome() {
 
   safety.innerHTML = `
     <span>🛡️ ${escapeHtml(tUI(lang, 'safetyNotice'))}</span>
-    <button type="button" style="background:none;border:none;color:var(--plum-800);font-weight:750;font-size:0.73rem;cursor:pointer;flex-shrink:0;" data-action="open-disclaimer-sheet">Privacy &amp; Disclaimer</button>
+    <button type="button" style="background:none;border:none;color:var(--plum-800);font-weight:750;font-size:0.73rem;cursor:pointer;flex-shrink:0;" data-action="open-disclaimer-sheet">Privacy, DPDP &amp; GDPR</button>
   `;
 }
 
@@ -559,33 +573,126 @@ function openDoctorPrepSheet() {
 }
 
 function openDisclaimerSheet() {
+  const hasPersonalVault = Boolean(state.vault && !state.vault.isDemo);
   openSheet(`
     <div class="stack" style="gap:12px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <h2 class="h2">🛡️ Non-Medical Disclaimer &amp; $0 Privacy</h2>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <div>
+          <div class="eyebrow">Safety, India DPDP Act 2023 &amp; EU GDPR</div>
+          <h2 class="h2">🛡️ Privacy, Data Rights &amp; Disclaimer</h2>
+        </div>
         <button type="button" class="btn btn-outline btn-sm" data-action="close-sheet">✕</button>
       </div>
-      <p class="body-sm">
-        <strong>Not Medical Advice:</strong> Swasth Sakhi and Sakhi AI are educational preventive health organizers and report-literacy tools informed by FOGSI, ICMR, NP-NCD, WHO, and Indian Menopause Society guidelines. They do <strong>not</strong> diagnose conditions, prescribe or alter medication dosages, or replace a qualified Gynecologist or Physician.
+
+      <p class="body-xs" style="color:var(--text-main);">
+        <strong>1. Non-Medical Wellness Guide &amp; India PC-PNDT Compliance:</strong> Swasth Sakhi and Sakhi AI are educational screening organizers informed by FOGSI, ICMR, NP-NCD, WHO, and IMS guidelines. They never diagnose illnesses, prescribe or alter medication dosages, or replace a Gynecologist or Physician. Antenatal ultrasound guidance strictly follows India PC-PNDT Act Form F clinical rules.
       </p>
-      <p class="body-sm">
-        <strong>Strict Zero-Document-Storage Privacy &amp; $0 Cost:</strong> Uploaded PDFs, photos, and camera scans are <strong>never saved or stored anywhere</strong>, we extract only the test numbers or medicine names in temporary memory and immediately delete the document. Optional Gemini Free-Tier calls use <code>store: false</code>.
+
+      <div style="background:var(--bg-canvas);padding:11px 13px;border-radius:12px;border:1px solid var(--border-soft);" class="stack">
+        <div class="body-xs" style="color:var(--text-main);">
+          <strong>2. Local-First Architecture &amp; Zero Document Storage (GDPR Art. 5 &amp; 25 / DPDP Sec. 8):</strong>
+          Swasth Sakhi operates with zero backend database, zero analytics trackers, and zero advertising cookies. Uploaded PDFs, photos, and camera scans are processed purely in transient browser memory and immediately deleted.
+        </div>
+        <div class="body-xs" style="color:var(--text-main);margin-top:6px;">
+          <strong>3. Automatic Indian &amp; Global PII Redaction:</strong>
+          Direct identifiers (12-digit Aadhaar, 14-digit ABHA Health ID, PAN, Indian mobile numbers, and emails) are automatically scrubbed from notes and before any optional external AI prompts.
+        </div>
+        <div class="body-xs" style="color:var(--text-main);margin-top:6px;">
+          <strong>4. Children &amp; Teen Safeguards (DPDP Sec. 9 &amp; GDPR Art. 8):</strong>
+          Profiles under age 18 require explicit parent or lawful guardian affirmation, with zero behavioral tracking or targeted profiling.
+        </div>
+        <div class="body-xs" style="color:var(--text-main);margin-top:6px;">
+          <strong>5. Optional Cross-Border Services (DPDP Sec. 16 &amp; GDPR Art. 49):</strong>
+          Google Translate loads only if you switch away from English. Optional BYOK Gemini Free-Tier calls run only with your explicit opt-in and <code>store: false</code>.
+        </div>
+      </div>
+
+      <div style="background:var(--teal-50);padding:11px 13px;border-radius:12px;border:1px solid #99f6e4;">
+        <div style="font-size:0.8rem;font-weight:800;color:#134e4a;margin-bottom:6px;">Your Data Principal &amp; GDPR Rights (Access, Portability &amp; Erasure)</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          ${
+            hasPersonalVault
+              ? `
+            <button type="button" class="btn btn-outline btn-sm" data-action="export-vault-encrypted">🔒 Encrypted Export (AES-256)</button>
+            <button type="button" class="btn btn-outline btn-sm" data-action="export-vault-json">⬇️ Portable JSON (Art. 20)</button>
+          `
+              : ''
+          }
+          <button type="button" class="btn btn-outline btn-sm" style="color:var(--red-700);border-color:#fecdd3;background:#fff;" data-action="wipe-local-data">
+            🗑️ Withdraw Consent &amp; Erase All Local Data
+          </button>
+        </div>
+      </div>
+
+      <p class="body-xs">
+        <strong>Grievance &amp; Privacy Contact (DPDP Sec. 13):</strong> Because no personal data is transmitted to or held by Swasth Sakhi servers, you exercise instant access, correction, and erasure directly above. For privacy or security inquiries, open an issue or security advisory on the official Swasth Sakhi GitHub repository.
       </p>
     </div>
   `);
 }
 
+let pendingEncryptedEnvelope = null;
+
+function openEncryptBackupSheet() {
+  if (!state.vault || state.vault.isDemo) {
+    showToast('Create a personal plan first before exporting');
+    return;
+  }
+  const defaultPass = !state.vault.isGuest && state.vault.vaultCode ? state.vault.vaultCode : '';
+  openSheet(`
+    <form id="encrypt-backup-form" class="stack" style="gap:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div class="eyebrow">AES-256-GCM + PBKDF2 Authenticated Encryption</div>
+          <h2 class="h2">🔒 Download Encrypted Health Backup</h2>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" data-action="close-sheet">✕</button>
+      </div>
+      <p class="body-xs">
+        Encrypts your family health profiles in your browser using 256-bit AES-GCM before saving the file, so it stays unreadable on cloud drives, email, or WhatsApp.
+      </p>
+      <div class="field-group">
+        <label class="field-label" for="enc-backup-pass">Backup Passphrase (4+ characters or 3-Word Key)</label>
+        <input type="password" id="enc-backup-pass" class="input notranslate" translate="no" autocomplete="new-password" minlength="4" required placeholder="Enter a strong passphrase or 3-word key" value="${escapeHtml(defaultPass)}" />
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">🔒 Encrypt &amp; Download Backup</button>
+    </form>
+  `);
+}
+
+function openDecryptBackupSheet(envelope) {
+  pendingEncryptedEnvelope = envelope;
+  openSheet(`
+    <form id="decrypt-backup-form" class="stack" style="gap:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div class="eyebrow">Encrypted Swasth Sakhi Backup</div>
+          <h2 class="h2">🔓 Unlock AES-256 Backup</h2>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" data-action="close-sheet">✕</button>
+      </div>
+      <p class="body-xs">Enter the passphrase or 3-Word Sakhi Key used when this backup was encrypted:</p>
+      <div class="field-group">
+        <label class="field-label" for="dec-backup-pass">Backup Passphrase</label>
+        <input type="password" id="dec-backup-pass" class="input notranslate" translate="no" autocomplete="off" required placeholder="Enter passphrase…" />
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">🔓 Decrypt &amp; Restore Plan</button>
+    </form>
+  `);
+}
+
 async function handleSendSakhiPrompt(rawText) {
   const profile = getActiveProfile();
-  if (!profile || !rawText.trim() || state.aiBusy) return;
+  const safePrompt = clampString(rawText, MAX_CHAT_CHARS);
+  if (!profile || !safePrompt || state.aiBusy) return;
 
   const msgs = ensureChatHistory(profile);
-  msgs.push({ role: 'user', text: rawText.trim() });
+  msgs.push({ role: 'user', text: safePrompt });
   state.aiBusy = true;
   openSakhiChatModal();
 
   const out = await generateSakhiReply({
-    userMessage: rawText.trim(),
+    userMessage: safePrompt,
     chatHistory: msgs,
     profile,
     langCode: state.prefs.lang || 'en',
@@ -697,7 +804,7 @@ document.addEventListener('click', async (e) => {
       break;
     }
     case 'wiz-next-1': {
-      const nameVal = document.getElementById('wiz-name')?.value.trim() || '';
+      const nameVal = clampString(document.getElementById('wiz-name')?.value || '', 60);
       const ageVal = Number(document.getElementById('wiz-age')?.value) || 34;
       state.wizard.name = nameVal || (state.wizard.relation === 'Mother' ? 'Maa' : 'My Plan');
       state.wizard.age = Math.max(12, Math.min(105, ageVal));
@@ -1044,7 +1151,7 @@ document.addEventListener('click', async (e) => {
     }
     case 'parse-pasted-report': {
       const ta = document.getElementById('paste-lab-textarea');
-      const parsed = parseLabReportText(ta ? ta.value : '');
+      const parsed = parseLabReportText(ta ? String(ta.value).slice(0, MAX_TEXT_PASTE_CHARS) : '');
       const count = Object.keys(parsed).length;
       if (!count) {
         showToast('No lab numbers detected, click "Try Demo Paste" to see format');
@@ -1068,10 +1175,13 @@ document.addEventListener('click', async (e) => {
         break;
       }
       const noteInput = document.getElementById('report-save-note');
+      const cleanNote = noteInput && noteInput.value.trim()
+        ? clampString(scrubDirectIdentifiers(noteInput.value), 90)
+        : 'Saved Health Check';
       const newRep = {
         id: 'rep_' + Date.now(),
         date: new Date().toISOString().slice(0, 10),
-        note: noteInput && noteInput.value.trim() ? noteInput.value.trim() : 'Saved Health Check',
+        note: cleanNote,
         values: cleanVals
       };
       if (!profile.labReports) profile.labReports = [];
@@ -1136,7 +1246,10 @@ document.addEventListener('click', async (e) => {
       break;
     }
     case 'export-vault-json': {
-      if (!state.vault) break;
+      if (!state.vault || state.vault.isDemo) {
+        showToast('Create a personal plan first before exporting');
+        break;
+      }
       const blob = new Blob([JSON.stringify(state.vault, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -1144,14 +1257,41 @@ document.addEventListener('click', async (e) => {
       a.download = `swasthsakhi-${state.vault.vaultCode}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast('Downloaded backup file');
+      showToast('Downloaded portable JSON backup');
+      break;
+    }
+    case 'export-vault-encrypted': {
+      openEncryptBackupSheet();
+      break;
+    }
+    case 'wipe-local-data': {
+      wipeAllLocalHealthData();
+      pendingEncryptedEnvelope = null;
+      state.vault = null;
+      state.chatByProfile = {};
+      state.guidedStepByProfile = {};
+      state.draftLabValues = null;
+      state.loadedReportId = null;
+      state.prefs = loadUIPrefs();
+      state.mode = 'landing';
+      closeSheet();
+      syncFontAndLangAttributes();
+      renderAll(true);
+      showToast('🗑️ All local health data & keys permanently erased from this device');
       break;
     }
   }
 });
 
-// Live Input Handlers (Biomarkers + Fuzzy Custom Test Search + Frequency Change)
+// Live Input Handlers (Biomarkers + Fuzzy Custom Test Search + Minor Age Guardian Check)
 document.addEventListener('input', (e) => {
+  if (e.target.id === 'prof-age') {
+    const gWrap = document.getElementById('prof-guardian-wrap');
+    if (gWrap) {
+      gWrap.style.display = Number(e.target.value) < 18 ? '' : 'none';
+    }
+    return;
+  }
   if (e.target.classList.contains('bio-input')) {
     const key = e.target.getAttribute('data-bio-key');
     if (!state.draftLabValues) state.draftLabValues = {};
@@ -1165,7 +1305,7 @@ document.addEventListener('input', (e) => {
       refocused.value = valBefore;
     }
   } else if (e.target.id === 'custom-test-search') {
-    const q = e.target.value;
+    const q = clampString(e.target.value, 120);
     const hidden = document.getElementById('picked-catalog-id');
     if (hidden) hidden.value = '';
     const box = document.getElementById('custom-test-suggestions');
@@ -1188,10 +1328,20 @@ document.addEventListener('change', async (e) => {
   if (e.target.classList.contains('doc-scan-input') && e.target.files && e.target.files[0]) {
     const inputEl = e.target;
     const file = inputEl.files[0];
-    const fileNameLabel = file.name || 'Uploaded Document';
     const docType = inputEl.getAttribute('data-scan-role') || 'lab_report';
     const profile = getActiveProfile();
-    if (!profile) return;
+    if (!profile) {
+      inputEl.value = '';
+      return;
+    }
+
+    // Verify genuine PDF / Image magic bytes & 15 MB size cap before parsing
+    const magicCheck = await validateScanFileMagicBytes(file);
+    if (!magicCheck.ok) {
+      inputEl.value = '';
+      showToast(magicCheck.reason);
+      return;
+    }
 
     state.scanningBusy = true;
     state.lastScanBanner = '';
@@ -1207,7 +1357,7 @@ document.addEventListener('change', async (e) => {
     try {
       rawDataUrl = await readFileAsDataUrl(file);
       finalDataUrl = rawDataUrl;
-      let mimeType = file.type || (fileNameLabel.toLowerCase().endsWith('.pdf') ? 'application/pdf' : 'image/jpeg');
+      let mimeType = magicCheck.detectedMime;
       let fallbackText = '';
 
       if (mimeType === 'application/pdf') {
@@ -1238,11 +1388,12 @@ document.addEventListener('change', async (e) => {
         const mergedMeds = new Set([...(profile.medications || []), ...(scanOut.matchedMedClassIds || [])]);
         profile.medications = Array.from(mergedMeds);
         if (scanOut.detectedRxLines && scanOut.detectedRxLines.length) {
-          const notesSet = new Set([...(profile.customMedNotes || []), ...scanOut.detectedRxLines]);
-          profile.customMedNotes = Array.from(notesSet).slice(0, 15);
+          const cleanRxLines = scanOut.detectedRxLines.map((ln) => clampString(scrubDirectIdentifiers(ln), 80));
+          const notesSet = new Set([...(profile.customMedNotes || []), ...cleanRxLines]);
+          profile.customMedNotes = Array.from(notesSet).filter(Boolean).slice(0, 15);
         }
         saveVault(state.vault);
-        state.lastScanBanner = `${scanOut.summary} Original prescription file ("${fileNameLabel}") was immediately deleted.`;
+        state.lastScanBanner = `${scanOut.summary} Original prescription file was immediately deleted from memory.`;
         showToast('💊 Extracted prescription info & deleted file!');
       } else {
         const extractedCount = Object.keys(scanOut.values || {}).length;
@@ -1250,17 +1401,17 @@ document.addEventListener('change', async (e) => {
           const newRep = {
             id: 'rep_' + Date.now(),
             date: new Date().toISOString().slice(0, 10),
-            note: `Extracted from ${fileNameLabel.slice(0, 28)}`,
+            note: 'Scanned Lab Report (file discarded)',
             values: scanOut.values
           };
           if (!profile.labReports) profile.labReports = [];
           profile.labReports.unshift(newRep);
           state.draftLabValues = { ...scanOut.values };
           saveVault(state.vault);
-          state.lastScanBanner = `Extracted ${extractedCount} test marker(s) into Lab Check. Original file ("${fileNameLabel}") was immediately deleted.`;
+          state.lastScanBanner = `Extracted ${extractedCount} test marker(s) into Lab Check. Original document was immediately deleted from memory.`;
           showToast(`✨ Extracted ${extractedCount} markers & deleted file!`);
         } else {
-          state.lastScanBanner = `${scanOut.summary} ("${fileNameLabel}" deleted immediately.)`;
+          state.lastScanBanner = `${scanOut.summary} (Original document deleted immediately.)`;
           showToast('🗑️ File discarded. No standard markers detected');
         }
       }
@@ -1279,17 +1430,27 @@ document.addEventListener('change', async (e) => {
     return;
   }
 
-  // Backup JSON Restore
+  // Backup JSON / Encrypted JSON Restore (Prototype-Pollution & Allowlist Schema Protected)
   if (e.target.id === 'import-vault-input' && e.target.files && e.target.files[0]) {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (file.size > MAX_BACKUP_BYTES) {
+      showToast('Backup file exceeds 1 MB safe limit');
+      return;
+    }
     const reader = new FileReader();
     reader.onload = async () => {
       try {
-        const imported = JSON.parse(String(reader.result));
-        if (imported && Array.isArray(imported.profiles) && imported.profiles.length) {
-          imported.vaultCode = imported.vaultCode || generateThreeWordKey();
-          imported.isDemo = false;
-          saveVault(imported);
-          state.vault = imported;
+        const rawParsed = safeJsonParse(String(reader.result));
+        if (isEncryptedVaultEnvelope(rawParsed)) {
+          openDecryptBackupSheet(rawParsed);
+          return;
+        }
+        const sanitized = sanitizeImportedVault(rawParsed);
+        if (sanitized) {
+          sanitized.vaultCode = sanitized.vaultCode || generateThreeWordKey();
+          saveVault(sanitized);
+          state.vault = sanitized;
           state.mode = 'dashboard';
           state.activeTab = 'plan';
           state.draftLabValues = null;
@@ -1298,22 +1459,76 @@ document.addEventListener('change', async (e) => {
           renderAll(true);
           showToast('Restored health plan from backup!');
         } else {
-          showToast('Invalid backup file format');
+          showToast('Invalid backup file schema');
         }
       } catch (_) {
         showToast('Could not parse backup JSON');
       }
     };
-    reader.readAsText(e.target.files[0]);
+    reader.readAsText(file);
   }
 });
 
 // Form Submissions
 document.addEventListener('submit', async (e) => {
-  if (e.target.id === 'wiz-finish-form') {
+  if (e.target.id === 'encrypt-backup-form') {
     e.preventDefault();
-    const rxPaste = document.getElementById('wiz-rx-paste')?.value.trim() || '';
-    const threeWordCode = document.getElementById('wiz-sakhi-key')?.value.trim() || '';
+    if (!state.vault || state.vault.isDemo) return;
+    const pass = document.getElementById('enc-backup-pass')?.value || '';
+    try {
+      const envelope = await encryptVaultWithPassphrase(state.vault, pass);
+      const blob = new Blob([JSON.stringify(envelope, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `swasthsakhi-${state.vault.vaultCode}.enc.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      closeSheet();
+      showToast('🔒 Downloaded AES-256 encrypted backup!');
+    } catch (err) {
+      showToast(err.message || 'Could not encrypt backup');
+    }
+  } else if (e.target.id === 'decrypt-backup-form') {
+    e.preventDefault();
+    if (!pendingEncryptedEnvelope) return;
+    const pass = document.getElementById('dec-backup-pass')?.value || '';
+    try {
+      const decryptedRaw = await decryptVaultWithPassphrase(pendingEncryptedEnvelope, pass);
+      const sanitized = sanitizeImportedVault(decryptedRaw);
+      if (!sanitized) {
+        showToast('Decrypted file did not match Swasth Sakhi format');
+        return;
+      }
+      pendingEncryptedEnvelope = null;
+      saveVault(sanitized);
+      state.vault = sanitized;
+      state.mode = 'dashboard';
+      state.activeTab = 'plan';
+      state.draftLabValues = null;
+      closeSheet();
+      await refreshActiveProfileDocs();
+      renderAll(true);
+      showToast('🔓 Decrypted & restored health plan!');
+    } catch (_) {
+      showToast('Incorrect passphrase or corrupted encrypted backup');
+    }
+  } else if (e.target.id === 'wiz-finish-form') {
+    e.preventDefault();
+    const dpdpConsent = Boolean(document.getElementById('wiz-dpdp-consent')?.checked);
+    if (!dpdpConsent) {
+      showToast('Please confirm local health data consent to build your plan');
+      return;
+    }
+    const isMinor = Number(state.wizard.age) < 18;
+    const guardianConsent = isMinor ? Boolean(document.getElementById('wiz-guardian-consent')?.checked) : true;
+    if (isMinor && !guardianConsent) {
+      showToast('Parent or lawful guardian consent is required for under-18 profiles');
+      return;
+    }
+
+    const rxPaste = scrubDirectIdentifiers(document.getElementById('wiz-rx-paste')?.value || '');
+    const threeWordCode = clampString(document.getElementById('wiz-sakhi-key')?.value || '', 64);
     const rxParsed = extractMedicationsFromText(rxPaste);
     const mergedMeds = Array.from(new Set([...(state.wizard.medications || []), ...rxParsed.matchedClassIds]));
 
@@ -1329,22 +1544,26 @@ document.addEventListener('submit', async (e) => {
 
     const newProfile = {
       id: 'prof_' + Date.now(),
-      name: state.wizard.name || 'My Plan',
-      relation: state.wizard.relation || 'Self',
+      name: clampString(state.wizard.name || 'My Plan', 60),
+      relation: clampString(state.wizard.relation || 'Self', 40),
       age: Number(state.wizard.age) || 34,
+      guardianAffirmed: guardianConsent,
       phase: state.wizard.phase || 'pre_menopausal',
       heightCm: Number(state.wizard.heightCm) || null,
       weightKg: Number(state.wizard.weightKg) || null,
       conditions: Array.from(condSet),
       medications: mergedMeds,
-      customMedNotes: rxParsed.detectedRxLines,
+      customMedNotes: rxParsed.detectedRxLines.map((n) => clampString(scrubDirectIdentifiers(n), 80)),
       medicalHistory: { ...state.wizard.medicalHistory },
       customTests: [],
       completedTests: {},
       labReports: []
     };
 
-    state.vault = createPersonalVaultFromOnboarding(newProfile, { threeWordCode });
+    state.vault = createPersonalVaultFromOnboarding(newProfile, {
+      threeWordCode,
+      guardianAffirmed: isMinor && guardianConsent
+    });
     state.mode = 'dashboard';
     state.activeTab = 'plan';
     state.dashBatchTab = 'all';
@@ -1357,7 +1576,7 @@ document.addEventListener('submit', async (e) => {
     const profile = getActiveProfile();
     if (!profile) return;
 
-    const searchName = document.getElementById('custom-test-search')?.value.trim() || '';
+    const searchName = clampString(document.getElementById('custom-test-search')?.value || '', 110);
     if (!searchName) {
       showToast('Please enter or select a test name');
       return;
@@ -1416,16 +1635,28 @@ document.addEventListener('submit', async (e) => {
     e.preventDefault();
     const provider = document.getElementById('ai-provider-select')?.value || 'local_free';
     const model = document.getElementById('ai-model-select')?.value || 'gemini-3.5-flash-lite';
-    const apiKey = document.getElementById('ai-free-key')?.value.trim() || '';
-    saveAiConfig({ provider, model, apiKey });
+    const apiKey = clampString(document.getElementById('ai-free-key')?.value || '', 200);
+    const sessionOnlyKey = Boolean(document.getElementById('ai-session-only')?.checked);
+    const crossBorderConsent = Boolean(document.getElementById('ai-crossborder-consent')?.checked);
+
+    if (provider === 'gemini_free' && apiKey && !crossBorderConsent) {
+      showToast('Please tick External AI Consent to use Gemini API, or select Local Companion');
+      return;
+    }
+
+    saveAiConfig({ provider, model, apiKey, sessionOnlyKey, crossBorderConsent });
     closeSheet();
     renderAll(false);
-    showToast(provider === 'gemini_free' && apiKey ? '⚡ $0 Gemini Free Tier enabled!' : '🌱 Using Built-in $0 Local Companion');
+    showToast(
+      provider === 'gemini_free' && apiKey && crossBorderConsent
+        ? '⚡ $0 Gemini Free Tier enabled!'
+        : '🌱 Using Built-in $0 Local Companion'
+    );
   } else if (e.target.id === 'meds-editor-form') {
     e.preventDefault();
     const profile = getActiveProfile();
     if (!profile) return;
-    const pasted = document.getElementById('meds-paste-box')?.value.trim() || '';
+    const pasted = scrubDirectIdentifiers(document.getElementById('meds-paste-box')?.value || '');
     const rxParsed = extractMedicationsFromText(pasted);
     const chipIds = Array.from(
       e.target.querySelectorAll('#meds-editor-chips .SelectableChip.selected')
@@ -1433,7 +1664,8 @@ document.addEventListener('submit', async (e) => {
 
     profile.medications = Array.from(new Set([...chipIds, ...rxParsed.matchedClassIds]));
     if (rxParsed.detectedRxLines.length) {
-      profile.customMedNotes = Array.from(new Set([...(profile.customMedNotes || []), ...rxParsed.detectedRxLines]));
+      const cleanLines = rxParsed.detectedRxLines.map((n) => clampString(scrubDirectIdentifiers(n), 80));
+      profile.customMedNotes = Array.from(new Set([...(profile.customMedNotes || []), ...cleanLines])).slice(0, 15);
     }
     saveVault(state.vault);
     closeSheet();
@@ -1441,8 +1673,8 @@ document.addEventListener('submit', async (e) => {
     showToast('💊 Updated medications & tailored screening checks!');
   } else if (e.target.id === 'signin-existing-form') {
     e.preventDefault();
-    const code = document.getElementById('signin-code')?.value || '';
-    const alias = document.getElementById('signin-alias')?.value || '';
+    const code = clampString(document.getElementById('signin-code')?.value || '', 64);
+    const alias = clampString(document.getElementById('signin-alias')?.value || '', 80);
     const found = signInExistingVault({ threeWordCode: code, contactAlias: alias });
     if (found) {
       state.vault = found;
@@ -1462,6 +1694,13 @@ document.addEventListener('submit', async (e) => {
     const form = e.target;
     const pid = form.getAttribute('data-profile-id');
     const isNew = form.getAttribute('data-is-new') === '1';
+    const ageNum = Math.max(11, Math.min(105, Number(document.getElementById('prof-age').value) || 35));
+    const guardianChecked = Boolean(document.getElementById('prof-guardian-consent')?.checked);
+
+    if (ageNum < 18 && !guardianChecked) {
+      showToast('Parent or lawful guardian consent is required for under-18 profiles');
+      return;
+    }
 
     const selectedConds = Array.from(
       form.querySelectorAll('#prof-conditions-chips .SelectableChip.selected')
@@ -1469,9 +1708,10 @@ document.addEventListener('submit', async (e) => {
 
     const updated = {
       id: pid,
-      name: document.getElementById('prof-name').value.trim() || 'Family Member',
-      relation: document.getElementById('prof-relation').value,
-      age: Number(document.getElementById('prof-age').value) || 35,
+      name: clampString(document.getElementById('prof-name').value || 'Family Member', 60),
+      relation: clampString(document.getElementById('prof-relation').value, 40),
+      age: ageNum,
+      guardianAffirmed: ageNum < 18 ? guardianChecked : true,
       phase: document.getElementById('prof-phase').value,
       heightCm: Number(document.getElementById('prof-height').value) || null,
       weightKg: Number(document.getElementById('prof-weight').value) || null,
@@ -1505,8 +1745,8 @@ document.addEventListener('submit', async (e) => {
   } else if (e.target.id === 'sakhi-login-form') {
     e.preventDefault();
     if (!state.vault) return;
-    const words = document.getElementById('sakhi-three-words')?.value || '';
-    const alias = document.getElementById('sakhi-contact-alias')?.value || '';
+    const words = clampString(document.getElementById('sakhi-three-words')?.value || '', 64);
+    const alias = clampString(document.getElementById('sakhi-contact-alias')?.value || '', 80);
     const { vault, mode } = upgradeVaultWithSakhiKey(state.vault, {
       threeWordCode: words,
       contactAlias: alias
@@ -1523,5 +1763,33 @@ document.addEventListener('submit', async (e) => {
   }
 });
 
+// Shared-device idle auto-lock: locks named 3-Word Key sessions after 15 minutes of inactivity
+let idleTimer = null;
+function resetIdleLockTimer() {
+  clearTimeout(idleTimer);
+  if (state.mode === 'dashboard' && state.vault && !state.vault.isDemo && !state.vault.isGuest) {
+    idleTimer = setTimeout(() => {
+      clearActiveSessionToLanding();
+      state.mode = 'landing';
+      closeSheet();
+      renderAll(true);
+      showToast('🔒 Session locked after inactivity to protect family privacy');
+    }, 15 * 60 * 1000);
+  }
+}
+['click', 'keydown', 'touchstart'].forEach((evt) =>
+  document.addEventListener(evt, resetIdleLockTimer, { passive: true })
+);
+
+// Register Offline PWA Service Worker (moved out of index.html so strict CSP blocks inline scripts)
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
+  });
+}
+
 syncFontAndLangAttributes();
-refreshActiveProfileDocs().then(() => renderAll(false));
+refreshActiveProfileDocs().then(() => {
+  renderAll(false);
+  resetIdleLockTimer();
+});

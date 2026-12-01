@@ -368,7 +368,7 @@ function norm(s) {
 
 export function searchTestsFuzzy(query, limit = 7) {
   const catalog = getUnifiedTestCatalog();
-  const q = norm(query);
+  const q = norm(String(query || '').slice(0, 120));
   if (!q) return catalog.slice(0, limit);
 
   const qTokens = q.split(' ').filter(Boolean);

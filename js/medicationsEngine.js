@@ -98,7 +98,7 @@ export const MEDICATION_CLASSES = [
 ];
 
 export function extractMedicationsFromText(rawText) {
-  const text = String(rawText || '');
+  const text = String(rawText || '').slice(0, 12000);
   const matchedIds = new Set();
 
   for (const med of MEDICATION_CLASSES) {

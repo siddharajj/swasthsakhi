@@ -35,9 +35,233 @@ export const BIOMARKERS_SPEC = [
       }
       return {
         status: 'within_range',
-        badge: 'Within Reference Range',
-        explain: `${val} g/dL meets the ≥${lowCutoff} g/dL reference benchmark. Tip: check Serum Ferritin too, as iron reserves can dip before Hemoglobin drops.`,
+        badge: 'Within Female Reference (≥' + lowCutoff + ' g/dL)',
+        explain: `${val} g/dL meets the ≥${lowCutoff} g/dL WHO/ICMR benchmark for women (note: some generic lab templates print the 13.0–17.0 g/dL adult male range by default). Tip: check Serum Ferritin too, as iron reserves can dip first.`,
         foodLifestyle: 'Maintain balanced protein, greens, pulses, and Vitamin C intake.',
+        doctorQuestion: null
+      };
+    }
+  },
+  {
+    key: 'platelet_count',
+    label: 'Platelet Count (PLT)',
+    plainMeaning: 'Blood clotting cell count on CBC',
+    unit: '/cumm',
+    step: '1000',
+    placeholder: 'e.g. 210000',
+    scaleMin: 40000,
+    scaleMax: 450000,
+    evaluate(val) {
+      if (val < 100000) {
+        return {
+          status: 'discuss_soon',
+          badge: 'Markedly Low Platelets (<1,00,000)',
+          explain: `A platelet count of ${val.toLocaleString('en-IN')} /cumm is well below the typical 1,50,000–4,10,000 /cumm reference (thrombocytopenia). In India this can follow viral fevers (like dengue), Vitamin B12/folate deficiency, pregnancy shifts, or occasional platelet clumping in the sample tube.`,
+          foodLifestyle: 'Avoid self-medicating with painkillers like ibuprofen/aspirin (which affect platelets) and have a physician review this report promptly.',
+          doctorQuestion: `My Platelet Count is low at ${val.toLocaleString('en-IN')} /cumm. Should we confirm with a manual peripheral blood smear and check for viral or B12/folate causes?`
+        };
+      }
+      if (val < 150000) {
+        return {
+          status: 'attention',
+          badge: 'Mildly Below Reference (<1,50,000)',
+          explain: `${val.toLocaleString('en-IN')} /cumm sits mildly below the 1,50,000 /cumm lower cutoff (mild low platelets can also appear benignly in late pregnancy or with B12 deficiency).`,
+          foodLifestyle: 'Keep hydrated, note any easy bruising or gum bleeding, and share with your doctor for repeat trend tracking.',
+          doctorQuestion: `My Platelet Count is ${val.toLocaleString('en-IN')} /cumm. When should I repeat a CBC or peripheral smear to monitor the trend?`
+        };
+      }
+      if (val > 450000) {
+        return {
+          status: 'attention',
+          badge: 'Elevated Platelets (>4,50,000)',
+          explain: `Platelets at ${val.toLocaleString('en-IN')} /cumm sit above 4,50,000 /cumm. In Indian women, reactive platelet elevation very commonly accompanies underlying iron-deficiency anemia or recent inflammation.`,
+          foodLifestyle: 'Check Hemoglobin and Serum Ferritin alongside this CBC and review with your physician.',
+          doctorQuestion: `My Platelet Count is ${val.toLocaleString('en-IN')} /cumm. Could iron deficiency or inflammation be driving a reactive rise?`
+        };
+      }
+      return {
+        status: 'within_range',
+        badge: 'Within Reference (1.5L–4.5L)',
+        explain: `${val.toLocaleString('en-IN')} /cumm is comfortably within standard healthy platelet limits.`,
+        foodLifestyle: 'Maintain balanced hydration, folate-rich greens, and B12 intake.',
+        doctorQuestion: null
+      };
+    }
+  },
+  {
+    key: 'mcv',
+    label: 'Mean Corpuscular Volume (MCV)',
+    plainMeaning: 'Average red blood cell size (iron vs B12 clue)',
+    unit: 'fL',
+    step: '0.1',
+    placeholder: 'e.g. 88',
+    scaleMin: 60,
+    scaleMax: 115,
+    evaluate(val) {
+      if (val < 80) {
+        return {
+          status: 'attention',
+          badge: 'Microcytic / Small Red Cells (<80 fL)',
+          explain: `MCV of ${val} fL means red blood cells are smaller than average, classically seen in iron store depletion or beta-thalassemia trait.`,
+          foodLifestyle: 'Pair with Serum Ferritin before starting prolonged high-dose iron, especially if family members carry thalassemia trait.',
+          doctorQuestion: `My MCV is low at ${val} fL. Should we check Serum Ferritin and HPLC (thalassemia screen) to pinpoint the cause?`
+        };
+      }
+      if (val > 100) {
+        return {
+          status: 'attention',
+          badge: 'Macrocytic / Larger Red Cells (>100 fL)',
+          explain: `MCV of ${val} fL means red cells are larger than usual, a classic sign of Vitamin B12 or folate deficiency (or sluggish thyroid).`,
+          foodLifestyle: 'Include curd, paneer, milk, greens, and check Vitamin B12 and TSH levels.',
+          doctorQuestion: `My MCV is ${val} fL (>100 fL). Should we check Vitamin B12, folate, and thyroid function?`
+        };
+      }
+      return {
+        status: 'within_range',
+        badge: 'Normal Red Cell Size (80–100 fL)',
+        explain: `${val} fL reflects healthy average red blood cell volume (note: combined iron + B12 deficiency can occasionally average out to a normal MCV).`,
+        foodLifestyle: 'Keep steady iron, folate, and B12 sources in daily home meals.',
+        doctorQuestion: null
+      };
+    }
+  },
+  {
+    key: 'pcv',
+    label: 'Packed Cell Volume (PCV / Hematocrit)',
+    plainMeaning: 'Percentage of blood volume made up of red cells',
+    unit: '%',
+    step: '0.1',
+    placeholder: 'e.g. 39.5',
+    scaleMin: 26,
+    scaleMax: 54,
+    evaluate(val, phase) {
+      const lowCut = phase === 'pregnancy' ? 33 : 36;
+      if (val < lowCut) {
+        return {
+          status: 'attention',
+          badge: `Below Female Reference (<${lowCut}%)`,
+          explain: `PCV of ${val}% is below the ${lowCut}% female threshold, tracking closely with low Hemoglobin or hemodilution.`,
+          foodLifestyle: 'Review alongside Hemoglobin, MCV, and Ferritin.',
+          doctorQuestion: `My PCV (${val}%) is below ${lowCut}%. How does this correlate with my Hemoglobin and iron stores?`
+        };
+      }
+      if (val > 48) {
+        return {
+          status: 'attention',
+          badge: 'Above Typical Female Range (>48%)',
+          explain: `PCV of ${val}% sits slightly above the usual 36–48% female range; mild morning dehydration before a blood draw is the most common benign reason.`,
+          foodLifestyle: 'Ensure good daily water intake (plain water are allowed before fasting draws) and correlate with your doctor.',
+          doctorQuestion: `My PCV is ${val}%. Could this simply reflect dehydration at the time of blood collection, or should we recheck?`
+        };
+      }
+      return {
+        status: 'within_range',
+        badge: 'Within Female Reference (36–48%)',
+        explain: `${val}% represents a balanced red blood cell volume fraction.`,
+        foodLifestyle: 'Stay well hydrated and maintain balanced iron/protein nutrition.',
+        doctorQuestion: null
+      };
+    }
+  },
+  {
+    key: 'wbc_total',
+    label: 'Total WBC Count (TLC)',
+    plainMeaning: 'Infection-fighting white blood cell count',
+    unit: '/cumm',
+    step: '100',
+    placeholder: 'e.g. 7500',
+    scaleMin: 2500,
+    scaleMax: 15000,
+    evaluate(val, phase) {
+      const highCut = phase === 'pregnancy' ? 15000 : 11000;
+      if (val < 4000) {
+        return {
+          status: 'attention',
+          badge: 'Low WBC (<4,000 /cumm)',
+          explain: `Total WBC of ${val.toLocaleString('en-IN')} /cumm is below 4,000 /cumm, sometimes seen after viral illnesses or with B12/folate deficiency.`,
+          foodLifestyle: 'Prioritize rest, hygiene, and cooked home meals, and discuss with your doctor.',
+          doctorQuestion: `My Total WBC count is ${val.toLocaleString('en-IN')} /cumm. Should we review the differential count and recheck?`
+        };
+      }
+      if (val > highCut) {
+        return {
+          status: 'attention',
+          badge: `Elevated WBC (>${highCut.toLocaleString('en-IN')})`,
+          explain: `Total WBC of ${val.toLocaleString('en-IN')} /cumm exceeds ${highCut.toLocaleString('en-IN')} /cumm, typically pointing to an active infection, inflammation, or stress response.`,
+          foodLifestyle: 'Correlate with any fever, urinary burning, cough, or dental/localized inflammation at your consult.',
+          doctorQuestion: `My Total WBC count is ${val.toLocaleString('en-IN')} /cumm. Does my differential count point toward an infection we should evaluate?`
+        };
+      }
+      return {
+        status: 'within_range',
+        badge: 'Within Reference (4,000–11,000)',
+        explain: `${val.toLocaleString('en-IN')} /cumm sits cleanly inside the standard white blood cell reference window.`,
+        foodLifestyle: 'Maintain sleep quality, balanced protein, and seasonal nutrition.',
+        doctorQuestion: null
+      };
+    }
+  },
+  {
+    key: 'rdw',
+    label: 'RDW (Red Cell Variation)',
+    plainMeaning: 'Early indicator of uneven red cell sizes',
+    unit: '%',
+    step: '0.1',
+    placeholder: 'e.g. 13.4',
+    scaleMin: 10.5,
+    scaleMax: 20,
+    evaluate(val) {
+      if (val > 14.5) {
+        return {
+          status: 'attention',
+          badge: 'Elevated Variation (>14.5%)',
+          explain: `RDW of ${val}% indicates mixed-size red cells (anisocytosis), often one of the earliest CBC clues of developing iron or Vitamin B12 depletion.`,
+          foodLifestyle: 'Check Serum Ferritin and Vitamin B12 to catch nutrient dips early.',
+          doctorQuestion: `My RDW is elevated at ${val}%. Should we check Ferritin and B12 to catch early nutritional deficiency?`
+        };
+      }
+      return {
+        status: 'within_range',
+        badge: 'Uniform Cell Size (11.5–14.5%)',
+        explain: `${val}% shows consistent red blood cell size distribution.`,
+        foodLifestyle: 'Continue steady iron, folate, and B12 nutrition.',
+        doctorQuestion: null
+      };
+    }
+  },
+  {
+    key: 'rbc_count',
+    label: 'Total RBC Count',
+    plainMeaning: 'Red blood cell concentration',
+    unit: 'mill/cumm',
+    step: '0.1',
+    placeholder: 'e.g. 4.5',
+    scaleMin: 3.0,
+    scaleMax: 6.0,
+    evaluate(val) {
+      if (val < 3.8) {
+        return {
+          status: 'attention',
+          badge: 'Below Female Reference (<3.8)',
+          explain: `RBC count of ${val} mill/cumm is below the typical 3.8–5.2 mill/cumm adult female range.`,
+          foodLifestyle: 'Evaluate together with Hemoglobin, MCV, Ferritin, and Vitamin B12.',
+          doctorQuestion: `My Total RBC count is ${val} mill/cumm. How does this fit with my Hemoglobin and MCV?`
+        };
+      }
+      if (val > 5.5) {
+        return {
+          status: 'attention',
+          badge: 'Above Typical Female Range (>5.5)',
+          explain: `RBC count of ${val} mill/cumm is above 5.5 mill/cumm (note: high RBC with low MCV <80 fL is a classic benign pattern in thalassemia trait; mild dehydration can also raise RBC).`,
+          foodLifestyle: 'Stay well hydrated and correlate with MCV and Hemoglobin.',
+          doctorQuestion: `My RBC count is ${val} mill/cumm. Could this reflect hydration status or thalassemia trait alongside my MCV?`
+        };
+      }
+      return {
+        status: 'within_range',
+        badge: 'Within Reference (3.8–5.5)',
+        explain: `${val} mill/cumm sits within expected adult red blood cell limits.`,
+        foodLifestyle: 'Maintain balanced hydration and nutrient-dense meals.',
         doctorQuestion: null
       };
     }
@@ -503,31 +727,159 @@ export function analyzeReportValues(valuesObj, phase = 'pre_menopausal') {
   };
 }
 
-// Smart Paste Parser for Indian Pathology Report Snippets (Lal PathLabs, 1mg, Thyrocare, SMS)
+// Smart Multi-Column OCR & Conversational Parser for Indian Pathology Reports (CBC, Thyroid, Sugar, Vitamins, USG, DEXA)
 export function parseLabReportText(rawText) {
-  const text = String(rawText || '');
-  const extracted = {};
+  let text = String(rawText || '').slice(0, 12000).replace(/\r\n?/g, '\n');
+  // Normalize Indian & Western thousands commas inside digits (e.g. 1,50,000 -> 150000; 70,000 -> 70000)
+  text = text.replace(/(\d),(?=\d{2,3}\b)/g, '$1').replace(/(\d),(?=\d{3}\b)/g, '$1');
 
-  const sep = '(?:\\s*(?:[:\\-=]|is|was|came(?:\\s+to|\\s+out)?|around|at))?\\s*';
-  const patterns = [
-    { key: 'hemoglobin', rx: new RegExp(`(?:ha?emoglobin|\\bhb\\b)${sep}(\\d{1,2}(?:\\.\\d{1,2})?)`, 'i') },
-    { key: 'ferritin', rx: new RegExp(`fer+itin${sep}(\\d{1,3}(?:\\.\\d{1,2})?)`, 'i') },
-    { key: 'tsh', rx: /\btsh\b[^0-9\n]{0,25}?(\d{1,2}(?:\.\d{1,3})?)/i },
-    { key: 'hba1c', rx: /hba1c[^0-9\n]{0,20}?(\d{1,2}(?:\.\d{1,2})?)/i },
-    { key: 'fasting_glucose', rx: new RegExp(`(?:fasting\\s*(?:blood)?\\s*(?:sugar|glucose)|\\bfbs\\b)${sep}(\\d{2,3}(?:\\.\\d)?)`, 'i') },
-    { key: 'fasting_insulin', rx: new RegExp(`(?:fasting\\s*insulin|\\binsulin\\s*\\(?fasting\\)?)${sep}(\\d{1,2}(?:\\.\\d{1,2})?)`, 'i') },
-    { key: 'vit_d', rx: new RegExp(`(?:vitamin\\s*d(?:3)?|25[\\s\\-]*oh\\s*vit(?:amin)?\\s*d|\\bvit\\s*d(?:3)?\\b)${sep}(\\d{1,3}(?:\\.\\d{1,2})?)`, 'i') },
-    { key: 'vit_b12', rx: new RegExp(`(?:vitamin\\s*b[\\s\\-]*12|\\bb[\\s\\-]*12\\b)${sep}(\\d{2,4}(?:\\.\\d)?)`, 'i') },
-    { key: 'ldl', rx: new RegExp(`\\bldl\\b(?:\\s*cholesterol)?${sep}(\\d{2,3}(?:\\.\\d)?)`, 'i') },
-    { key: 'tvs_et_mm', rx: new RegExp(`(?:endometrial\\s*thickness|\\bet\\b\\s*thickness|endometrium)${sep}(\\d{1,2}(?:\\.\\d)?)\\s*(?:mm)?`, 'i') },
-    { key: 'dexa_tscore', rx: new RegExp(`t[\\s\\-]*score${sep}(-?\\d(?:\\.\\d)?)`, 'i') }
+  const specs = [
+    {
+      key: 'hemoglobin',
+      rx: /(?:ha?emoglobin(?:\s*\(\s*hb\s*\))?|\bhb\b(?!\s*a1c))/gi,
+      min: 3.0,
+      max: 23.0
+    },
+    {
+      key: 'platelet_count',
+      rx: /(?:platelet\s*count|platelets?(?:\s*\(\s*plt\s*\))?|\bplt\s*count\b)/gi,
+      min: 5000,
+      max: 1500000,
+      allowLakhs: true
+    },
+    {
+      key: 'mcv',
+      rx: /(?:mean\s*corpuscular\s*volume(?:\s*\(\s*mcv\s*\))?|\bmcv\b)/gi,
+      min: 45,
+      max: 135
+    },
+    {
+      key: 'pcv',
+      rx: /(?:packed\s*cell\s*volume(?:\s*\(\s*pcv\s*\))?|\bpcv\b|ha?ematocrit(?:\s*\(\s*hct\s*\))?)/gi,
+      min: 15,
+      max: 65
+    },
+    {
+      key: 'wbc_total',
+      rx: /(?:total\s*(?:wbc|leucocyte|leukocyte)\s*count|\btlc\b|\bwbc\s*count\b)/gi,
+      min: 800,
+      max: 80000
+    },
+    {
+      key: 'rdw',
+      rx: /(?:\brdw(?:\s*[\-\s]*(?:cv|sd))?\b|red\s*cell\s*distribution\s*width)/gi,
+      min: 8.0,
+      max: 32.0
+    },
+    {
+      key: 'rbc_count',
+      rx: /(?:total\s*rbc\s*count|\brbc\s*count\b)/gi,
+      min: 1.5,
+      max: 8.5
+    },
+    {
+      key: 'ferritin',
+      rx: /(?:serum\s*fer+itin|fer+itin)/gi,
+      min: 0.5,
+      max: 2500
+    },
+    {
+      key: 'tsh',
+      rx: /(?:\btsh\b|thyroid\s*stimulating\s*hormone)/gi,
+      min: 0.005,
+      max: 150
+    },
+    {
+      key: 'hba1c',
+      rx: /(?:hba1c|glycosylated\s*ha?emoglobin|glycated\s*ha?emoglobin)/gi,
+      min: 3.5,
+      max: 20.0
+    },
+    {
+      key: 'fasting_glucose',
+      rx: /(?:fasting\s*(?:blood|plasma)?\s*(?:sugar|glucose)|glucose\s*[\(\-]?\s*fasting|\bfbs\b)/gi,
+      min: 40,
+      max: 600
+    },
+    {
+      key: 'fasting_insulin',
+      rx: /(?:fasting\s*(?:serum\s*)?insulin|insulin\s*\(?\s*fasting\s*\)?)/gi,
+      min: 0.5,
+      max: 200
+    },
+    {
+      key: 'vit_d',
+      rx: /(?:25[\s\-]*(?:oh|hydroxy)\s*vit(?:amin)?\s*d(?:3)?|vitamin\s*d(?:3)?|\bvit\.?\s*d(?:3)?\b)/gi,
+      min: 2.0,
+      max: 250
+    },
+    {
+      key: 'vit_b12',
+      rx: /(?:serum\s*vit(?:amin)?\s*b[\s\-]*12|vitamin\s*b[\s\-]*12|\bvit\.?\s*b[\s\-]*12\b|\bb[\s\-]*12\b)/gi,
+      min: 40,
+      max: 3000
+    },
+    {
+      key: 'ldl',
+      rx: /(?:\bldl\b(?:\s*[\-\s]*cholesterol)?|low\s*density\s*lipoprotein)/gi,
+      min: 20,
+      max: 400
+    },
+    {
+      key: 'tvs_et_mm',
+      rx: /(?:endometrial\s*thickness|\bet\b\s*thickness|endometrium(?:\s*measures|\s*thickness)?)/gi,
+      min: 0.5,
+      max: 40
+    },
+    {
+      key: 'dexa_tscore',
+      rx: /(?:dexa\s*t[\s\-]*score|\bt[\s\-]*score\b)/gi,
+      min: -6.5,
+      max: 4.0
+    }
   ];
 
-  for (const p of patterns) {
-    const m = text.match(p.rx);
-    if (m && m[1] !== undefined) {
-      extracted[p.key] = Number(m[1]);
+  const extracted = {};
+
+  for (const sp of specs) {
+    sp.rx.lastIndex = 0;
+    let m;
+    while ((m = sp.rx.exec(text)) !== null) {
+      const after = text.slice(m.index + m[0].length);
+      const linesAfter = after.split('\n');
+      let seg = (linesAfter[0] || '').split(/[;|,]/)[0].slice(0, 80);
+
+      // Strip known non-result digit tokens inside aliases (like 25-OH, D3, B12, A1c)
+      let cleanSeg = seg.replace(/\b(?:25[\s\-]*(?:oh|hydroxy)|d3|d2|b12|a1c|hb1c|1,25)\b/gi, ' ');
+
+      // If current line had only label/sub-label and zero digits (e.g. "MCV\nCalculated 87.75"),
+      // peek 1 line down ONLY if the next line does not repeat the same marker or start another test row
+      if (!/\d/.test(cleanSeg) && linesAfter.length > 1) {
+        const nextLine = (linesAfter[1] || '').trim().slice(0, 80);
+        sp.rx.lastIndex = 0;
+        const repeatsMarker = sp.rx.test(nextLine);
+        sp.rx.lastIndex = m.index + m[0].length;
+        const looksLikeSubRow = /^(?:calculated|result|observed|value|[:\-]|\d)/i.test(nextLine);
+        if (!repeatsMarker && looksLikeSubRow) {
+          cleanSeg = nextLine.split(/[;|,]/)[0];
+        }
+      }
+
+      // Remove threshold comparisons like "< 12.0" or "> 4.5" so we only capture measured values
+      const measuredSeg = cleanSeg.replace(/[<>≤≥]\s*-?\d+(?:\.\d+)?/g, ' ');
+      const numMatch = measuredSeg.match(/(-?\d+(?:\.\d+)?)/);
+      if (numMatch) {
+        let num = Number(numMatch[1]);
+        if (sp.allowLakhs && num > 0 && num < 15 && /lakh|lac/i.test(cleanSeg)) {
+          num = Math.round(num * 100000);
+        }
+        if (Number.isFinite(num) && num >= sp.min && num <= sp.max) {
+          extracted[sp.key] = num;
+          break;
+        }
+      }
     }
   }
+
   return extracted;
 }

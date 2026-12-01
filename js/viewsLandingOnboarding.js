@@ -422,11 +422,31 @@ export function renderOnboardingWizardView(wizard) {
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
             <div>
               <div style="font-size:0.82rem;font-weight:750;">Optional: Claim a 3-Word Sakhi Key</div>
-              <div class="body-xs">Easy 3-word passphrase to lock &amp; switch plans (or leave blank to stay login-free).</div>
+              <div class="body-xs">Easy 3-word passphrase to switch or encrypt backups (or leave blank to stay login-free).</div>
             </div>
             <button type="button" class="btn btn-secondary btn-sm" data-action="wiz-roll-key">🎲 Pick 3 Words</button>
           </div>
-          <input type="text" id="wiz-sakhi-key" class="input notranslate" translate="no" style="margin-top:8px;" placeholder="Leave blank for login-free, or e.g. tulsi-pearl-sunrise" value="${escapeHtml(wizard.threeWordCode || '')}" />
+          <input type="text" id="wiz-sakhi-key" class="input notranslate" translate="no" autocomplete="off" style="margin-top:8px;" placeholder="Leave blank for login-free, or e.g. tulsi-pearl-sunrise" value="${escapeHtml(wizard.threeWordCode || '')}" />
+        </div>
+
+        ${
+          Number(wizard.age) < 18
+            ? `
+          <div style="background:var(--rose-50);padding:12px 14px;border-radius:12px;border:1px solid #fecdd3;">
+            <label style="display:flex;align-items:flex-start;gap:9px;font-size:0.8rem;color:var(--plum-900);cursor:pointer;">
+              <input type="checkbox" id="wiz-guardian-consent" required style="margin-top:3px;" />
+              <span><strong>Parent / Lawful Guardian Consent (India DPDP Act Sec. 9 &amp; GDPR Art. 8):</strong> Because this profile is for someone under 18 (age ${escapeHtml(wizard.age)}), I confirm I am her parent or lawful guardian creating or authorizing this local wellness plan. Zero tracking or ads are used.</span>
+            </label>
+          </div>
+        `
+            : ''
+        }
+
+        <div style="background:var(--teal-50);padding:12px 14px;border-radius:12px;border:1px solid #99f6e4;">
+          <label style="display:flex;align-items:flex-start;gap:9px;font-size:0.79rem;color:#134e4a;cursor:pointer;">
+            <input type="checkbox" id="wiz-dpdp-consent" required checked style="margin-top:3px;" />
+            <span><strong>Privacy &amp; Explicit Health Data Consent (DPDP Act &amp; GDPR Art. 9):</strong> I consent to processing these health details <strong>strictly on my own device</strong> to generate an educational screening schedule. Uploaded reports are never stored, no data is sent to any Swasth Sakhi server, and I can export or erase all data in one click anytime.</span>
+          </label>
         </div>
 
         <div style="display:flex;justify-content:space-between;align-items:center;padding-top:6px;">

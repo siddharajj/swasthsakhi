@@ -1,6 +1,7 @@
 // Swasth Sakhi: Ephemeral Report & Prescription Scanner View + Sakhi AI Drawer + Custom Test Modal
 // Zero-Retention Architecture: Uploaded images/PDFs are extracted in memory and immediately deleted.
 import { MEDICATION_CLASSES } from './medicationsEngine.js';
+import { BIOMARKERS_SPEC } from './analyzerEngine.js';
 import { FREQUENCY_OPTIONS, searchTestsFuzzy, computeDefaultNextDueDate } from './testCatalogSearch.js';
 import { isGeminiFreeActive, loadAiConfig } from './sakhiAi.js';
 import { escapeHtml } from './viewsPlan.js';
@@ -28,10 +29,15 @@ export function renderReportsAndRxVaultView(profile, uiState) {
                 <div class="h3" style="margin-top:5px;">${escapeHtml(rep.note || 'Extracted Lab Check')}</div>
                 <div class="badge-row" style="margin-top:6px;">
                   ${valEntries
-                    .slice(0, 6)
-                    .map(([k, v]) => `<span class="badge badge-rose">${escapeHtml(k)}: ${escapeHtml(v)}</span>`)
+                    .slice(0, 8)
+                    .map(([k, v]) => {
+                      const sp = BIOMARKERS_SPEC.find((b) => b.key === k);
+                      const lbl = sp ? sp.label.split(' (')[0] : k;
+                      const unit = sp ? ' ' + sp.unit : '';
+                      return `<span class="badge badge-rose">${escapeHtml(lbl)}: <strong>${escapeHtml(v)}${escapeHtml(unit)}</strong></span>`;
+                    })
                     .join('')}
-                  ${valEntries.length > 6 ? `<span class="body-xs">+${valEntries.length - 6} more</span>` : ''}
+                  ${valEntries.length > 8 ? `<span class="body-xs">+${valEntries.length - 8} more</span>` : ''}
                 </div>
               </div>
               <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -123,8 +129,13 @@ export function renderReportsAndRxVaultView(profile, uiState) {
 
       ${
         uiState.lastScanBanner
-          ? `<div class="card" style="background:#f0fdf4;border-color:#bbf7d0;padding:13px 16px;">
+          ? `<div class="card" style="background:#f0fdf4;border-color:#bbf7d0;padding:13px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
                <div style="font-size:0.84rem;font-weight:750;color:#166534;">✅ ${escapeHtml(uiState.lastScanBanner)}</div>
+               ${
+                 savedReports.length
+                   ? `<button type="button" class="btn btn-primary btn-sm" data-action="open-report-in-analyzer" data-report-id="${escapeHtml(savedReports[0].id)}">Open Full Breakdown in Lab Check →</button>`
+                   : ''
+               }
              </div>`
           : ''
       }
@@ -172,7 +183,7 @@ export function renderReportsAndRxVaultView(profile, uiState) {
       <div>
         <div style="margin-bottom:10px;">
           <div class="eyebrow">Extracted Structured Data Only (Files Deleted)</div>
-          <h2 class="h2">Saved Test ResultSnapshots (${savedReports.length})</h2>
+          <h2 class="h2">Saved Test Result Snapshots (${savedReports.length})</h2>
         </div>
         ${extractedHistoryHtml}
       </div>
@@ -406,9 +417,16 @@ export function renderFreeAiSettingsSheet() {
         </div>
 
         <div class="field-group">
-          <label class="field-label" for="ai-free-key">Google AI Studio Free API Key (Stored ONLY on this device)</label>
-          <input type="password" id="ai-free-key" class="input notranslate" translate="no" placeholder="AIzaSy..." value="${escapeHtml(cfg.apiKey || '')}" />
-          <span class="body-xs">Get a free key at <code>aistudio.google.com/apikey</code> (Free Tier, $0).</span>
+          <label class="field-label" for="ai-free-key">Google AI Studio Free API Key</label>
+          <input type="password" id="ai-free-key" class="input notranslate" translate="no" autocomplete="off" placeholder="AIzaSy..." value="${escapeHtml(cfg.apiKey || '')}" />
+          <label style="display:flex;align-items:center;gap:6px;margin-top:6px;font-size:0.76rem;color:var(--text-secondary);cursor:pointer;">
+            <input type="checkbox" id="ai-session-only" ${cfg.sessionOnlyKey !== false ? 'checked' : ''} />
+            <span>Session-only key (clears automatically when you close this browser tab)</span>
+          </label>
+          <label style="display:flex;align-items:flex-start;gap:6px;margin-top:6px;font-size:0.75rem;color:var(--text-secondary);cursor:pointer;">
+            <input type="checkbox" id="ai-crossborder-consent" ${cfg.crossBorderConsent ? 'checked' : ''} style="margin-top:2px;" />
+            <span><strong>External AI Consent (DPDP / GDPR):</strong> When Gemini mode is selected, I consent to sending PII-scrubbed chat prompts or transient report scans directly from my browser to Google's Gemini API (<code>store: false</code>). Leave on Local Companion for 100% on-device processing.</span>
+          </label>
         </div>
 
         <div style="display:flex;gap:8px;">

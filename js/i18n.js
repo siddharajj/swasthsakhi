@@ -145,6 +145,30 @@ export function tUI(langCode, key) {
   return dict[key] || UI_STRINGS.en[key] || key;
 }
 
+let translateScriptLoaded = false;
+
+function ensureGoogleTranslateLoaded() {
+  if (typeof document === 'undefined' || translateScriptLoaded) return;
+  translateScriptLoaded = true;
+  window.googleTranslateElementInit = function () {
+    if (window.google && window.google.translate) {
+      new window.google.translate.TranslateElement(
+        {
+          pageLanguage: 'en',
+          includedLanguages: 'en,hi,bn,te,mr,ta,ur,gu,kn,or,ml,pa,as,mai,ne,sd,kok,doi,mni,sat,ks,sa',
+          autoDisplay: false
+        },
+        'google_translate_element'
+      );
+    }
+  };
+  const s = document.createElement('script');
+  s.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+  s.async = true;
+  s.defer = true;
+  document.head.appendChild(s);
+}
+
 export function applyLanguagePreference(langCode) {
   if (typeof document === 'undefined') return;
   const target = langCode || 'en';
@@ -152,8 +176,8 @@ export function applyLanguagePreference(langCode) {
 
   try {
     if (target === 'en') {
-      document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
-      document.cookie = `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=${window.location.hostname};`;
+      document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; SameSite=Lax';
+      document.cookie = `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=${window.location.hostname}; SameSite=Lax`;
       const isTranslatedDom =
         document.documentElement.classList.contains('translated-ltr') ||
         document.documentElement.classList.contains('translated-rtl');
@@ -162,7 +186,8 @@ export function applyLanguagePreference(langCode) {
         return;
       }
     } else {
-      document.cookie = `googtrans=/en/${target}; path=/; SameSite=Lax`;
+      document.cookie = `googtrans=/en/${encodeURIComponent(target)}; path=/; SameSite=Lax`;
+      ensureGoogleTranslateLoaded();
       const combo = document.querySelector('#google_translate_element select.goog-te-combo');
       if (combo && combo.value !== target) {
         combo.value = target;

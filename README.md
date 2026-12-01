@@ -30,6 +30,10 @@ A responsive, zero-cost ($0), privacy-first Progressive Web App (PWA) built to c
    - Converses in the user's preferred language across **22 scheduled Indian languages** to collect test results step-by-step, explain lab markers in plain non-medical words, and prepare polite **Questions for Your Doctor**.
    - Runs at **$0 cost** out of the box via a built-in local companion & browser OCR, with optional 1-click connection to **Google Gemini API Free Tier** (`gemini-3.5-flash-lite` / `gemini-4-hydrogen` with `store: false`).
 
+5. **Hardened Security, India DPDP Act 2023 & GDPR Compliance**
+   - Strict **Content Security Policy (CSP)**, `no-referrer` isolation, magic-byte file verification, prototype-pollution-safe JSON parsing, and ReDoS caps.
+   - **Automatic PII Scrubber** redacts Aadhaar, ABHA ID, PAN, Indian mobile numbers, and emails; **DPDP Sec. 9 / GDPR Art. 8** parent/guardian consent gate for under-18 teen profiles; **AES-256-GCM** encrypted backups; and 1-click **Right to Erasure** (`SECURITY.md`).
+
 ---
 
 ## Disclaimer

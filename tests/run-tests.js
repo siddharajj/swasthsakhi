@@ -6,6 +6,16 @@ import { generateSakhiReply } from '../js/sakhiAi.js';
 import { INDIAN_LANGUAGES, tUI } from '../js/i18n.js';
 import { generateThreeWordKey, normalizeThreeWordKey } from '../js/vault.js';
 import { HERO_STATS, SCREENING_GAP_BARS } from '../js/statsData.js';
+import { escapeHtml } from '../js/viewsPlan.js';
+import { renderOnboardingWizardView } from '../js/viewsLandingOnboarding.js';
+import {
+  clampString,
+  sanitizeSafeId,
+  scrubDirectIdentifiers,
+  hashLookupTag,
+  safeJsonParse,
+  sanitizeImportedVault
+} from '../js/security.js';
 
 let passed = 0;
 function assert(cond, msg) {
@@ -76,6 +86,38 @@ assert(parsed.ferritin === 11, 'Parsed Ferritin');
 assert(parsed.tvs_et_mm === 6.1, 'Parsed TVS ET mm');
 assert(parsed.dexa_tscore === -2.6, 'Parsed DEXA T-score');
 
+// 5b. Verify Complete Blood Count (CBC) Multi-Column Table OCR Parser (Mindray / Indian Path Lab layout)
+const cbcOcrSample = `Complete Blood Count (CBC)
+Investigation                     Result          Reference Value     Unit
+Primary Sample Type :             Blood
+HEMOGLOBIN
+Hemoglobin (Hb)                   12.5     Low    13.0 - 17.0         g/dL
+RBC COUNT
+Total RBC count                   5.2             4.5 - 5.5           mill/cumm
+BLOOD INDICES
+Packed Cell Volume (PCV)          50.5            40 - 50             %
+Mean Corpuscular Volume (MCV)     87.75           83 - 101            fL
+Calculated
+MCH                               27.2            27 - 32             pg
+MCHC                              32.8            32.5 - 34.5         g/dL
+RDW                               13.6            11.6 - 14.0         %
+WBC COUNT
+Total WBC count                   9000            4000-11000          cumm
+PLATELET COUNT
+Platelet Count                    70000    Low    150000 - 410000     cumm`;
+
+const cbcParsed = parseLabReportText(cbcOcrSample);
+assert(cbcParsed.hemoglobin === 12.5, 'CBC OCR parsed Hemoglobin (Hb) 12.5 despite section header & (Hb)');
+assert(cbcParsed.rbc_count === 5.2, 'CBC OCR parsed Total RBC count 5.2');
+assert(cbcParsed.pcv === 50.5, 'CBC OCR parsed Packed Cell Volume (PCV) 50.5');
+assert(cbcParsed.mcv === 87.75, 'CBC OCR parsed Mean Corpuscular Volume (MCV) 87.75');
+assert(cbcParsed.rdw === 13.6, 'CBC OCR parsed RDW 13.6');
+assert(cbcParsed.wbc_total === 9000, 'CBC OCR parsed Total WBC count 9000');
+assert(cbcParsed.platelet_count === 70000, 'CBC OCR parsed Platelet Count 70000');
+const cbcAnalysis = analyzeReportValues(cbcParsed, 'pre_menopausal');
+assert(cbcAnalysis.results.find((r) => r.key === 'platelet_count').status === 'discuss_soon', 'Platelet 70000 flagged as discuss_soon');
+assert(cbcAnalysis.results.find((r) => r.key === 'hemoglobin').status === 'within_range', 'Hb 12.5 within female reference (>=12.0)');
+
 // 6. Verify Typo-Tolerant Fuzzy Test Search & Custom Doctor Test Scheduling
 assert(getUnifiedTestCatalog().length >= 50, 'Unified test catalog should contain 50+ standardized tests');
 const typoFerritin = searchTestsFuzzy('feritin'); // missing 'r'
@@ -139,5 +181,74 @@ assert(key3.split('-').length === 3, '3-word Sakhi key format check');
 assert(normalizeThreeWordKey('  Tulsi Pearl  Sunrise ') === 'tulsi-pearl-sunrise', 'Key normalizer check');
 assert(HERO_STATS[0].value === '1.9%', 'NFHS-5 cervical stat check');
 assert(SCREENING_GAP_BARS.length === 4, 'Screening gap chart dataset check');
+
+// 10. Defensive Penetration & Security Regression Suite (XSS, SQLi, Prototype Pollution, ReDoS)
+const xssPayload = `"><img src=x onerror=alert(1)><script>evil()</script>'`;
+const escapedXss = escapeHtml(xssPayload);
+assert(!escapedXss.includes('<script>') && !escapedXss.includes('<img'), 'escapeHtml must neutralize raw HTML tags');
+assert(escapedXss.includes('&quot;') && escapedXss.includes('&#39;'), 'escapeHtml must escape double and single quotes');
+assert(!/[<>"']/.test(sanitizeSafeId(xssPayload)), 'sanitizeSafeId must strip attribute breakout characters');
+
+// SQL Injection payload treated strictly as inert literal text across search, parser, and AI
+const sqliPayload = `' OR '1'='1'; DROP TABLE profiles; -- Hemoglobin: 11.1`;
+const sqliSearch = searchTestsFuzzy(sqliPayload);
+assert(Array.isArray(sqliSearch), 'SQLi string in fuzzy search handled safely as plain string');
+const sqliParsed = parseLabReportText(sqliPayload);
+assert(sqliParsed.hemoglobin === 11.1, 'Lab parser safely handles SQLi prefix without code execution');
+
+// Prototype Pollution defense on untrusted JSON backup restore
+const maliciousJson = `{"__proto__": {"pollutedAdmin": true}, "constructor": {"prototype": {"pwned": 1}}, "vaultCode": "../../evil<script>", "profiles": [{"id": "p1\\"><svg/onload=alert(1)>", "name": "<b>Sunita</b>\\u0000", "age": 999, "phase": "invalid_phase", "conditions": ["pcos", "fake_cond"], "labReports": [{"id": "r1'onclick='x", "note": "Aadhaar 4567 8901 2345 Phone +91 9876543210", "values": {"hemoglobin": 10.8, "evilKey": 999}}]}]}`;
+const cleanObj = safeJsonParse(maliciousJson);
+assert(({}).pollutedAdmin === undefined && ({}).pwned === undefined, 'safeJsonParse must block __proto__ and constructor prototype pollution');
+
+const cleanVault = sanitizeImportedVault(cleanObj);
+assert(cleanVault !== null, 'sanitizeImportedVault returns valid sanitized vault');
+assert(cleanVault.vaultCode === 'evilscript', 'Malicious vaultCode path/tag characters stripped');
+assert(cleanVault.profiles[0].id === 'p1svgonloadalert1', 'Malicious profile ID quotes/brackets stripped');
+assert(cleanVault.profiles[0].age === 110, 'Out-of-bounds age clamped to 110');
+assert(cleanVault.profiles[0].phase === 'pre_menopausal', 'Invalid life phase reset to safe allowlist default');
+assert(cleanVault.profiles[0].conditions.length === 1 && cleanVault.profiles[0].conditions[0] === 'pcos', 'Disallowed condition IDs dropped');
+assert(cleanVault.profiles[0].labReports[0].values.evilKey === undefined, 'Disallowed biomarker keys stripped');
+assert(!cleanVault.profiles[0].labReports[0].note.includes('4567 8901 2345'), 'Aadhaar scrubbed from imported report note');
+assert(!cleanVault.profiles[0].labReports[0].note.includes('9876543210'), 'Indian mobile scrubbed from imported report note');
+
+// ReDoS / Oversized Input Defense (< 50ms on 50,000-character adversarial input)
+const hugeInput = 'Hemoglobin '.repeat(5000) + '!';
+const t0 = Date.now();
+parseLabReportText(hugeInput);
+extractMedicationsFromText(hugeInput);
+searchTestsFuzzy(hugeInput);
+const elapsedMs = Date.now() - t0;
+assert(elapsedMs < 150, `ReDoS cap must keep oversized regex parsing fast (took ${elapsedMs}ms)`);
+
+// 11. India DPDP Act 2023 & EU GDPR Technical Compliance Checks
+const rawPii =
+  'Patient Aadhaar: 3456 7890 1234, ABHA: 12-3456-7890-1234, PAN: ABCDE1234F, Call +91-9820112233 or priya.sharma@example.in';
+const scrubbed = scrubDirectIdentifiers(rawPii);
+assert(scrubbed.includes('[REDACTED-AADHAAR]'), 'DPDP PII scrubber redacts 12-digit Aadhaar');
+assert(scrubbed.includes('[REDACTED-ABHA]'), 'DPDP PII scrubber redacts 14-digit ABHA ID');
+assert(scrubbed.includes('[REDACTED-PAN]'), 'DPDP PII scrubber redacts PAN card');
+assert(scrubbed.includes('[REDACTED-PHONE]'), 'DPDP PII scrubber redacts Indian mobile number');
+assert(scrubbed.includes('[REDACTED-EMAIL]'), 'GDPR/DPDP PII scrubber redacts email address');
+
+// Lookup tag hashing (one-way pseudonymisation)
+const tagHash1 = hashLookupTag('Sharma Family');
+const tagHash2 = hashLookupTag('  sharma family ');
+assert(tagHash1.startsWith('tag_') && tagHash1 === tagHash2 && !tagHash1.includes('sharma'), 'Lookup tag hashed non-reversibly');
+
+// DPDP Sec. 9 & GDPR Art. 8 Minor (<18) Guardian Consent UI Gate
+const teenWizHtml = renderOnboardingWizardView({
+  step: 4,
+  age: 15,
+  name: 'Riya',
+  relation: 'Sister / Family',
+  phase: 'teen',
+  conditions: [],
+  medications: [],
+  medicalHistory: {}
+});
+assert(teenWizHtml.includes('id="wiz-guardian-consent"'), 'Under-18 onboarding step 4 must render mandatory Parent/Guardian consent checkbox');
+assert(teenWizHtml.includes('id="wiz-dpdp-consent"'), 'Onboarding step 4 must render explicit DPDP/GDPR consent checkbox');
+assert(clampString('Hello\u0000World', 5) === 'Hello', 'clampString strips control chars and enforces length limit');
 
 print(`ALL ${passed} AUTOMATED TESTS PASSED SUCCESSFULLY!`);

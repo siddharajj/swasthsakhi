@@ -348,7 +348,7 @@ export function renderChecklistTimelineView(profile, uiState) {
               return `
                 <div class="clean-test-row">
                   <div class="clean-test-left">
-                    <button type="button" class="check-circle ${doneDate ? 'checked' : ''}" data-action="toggle-test-done" data-test-id="${t.id}">
+                    <button type="button" class="check-circle ${doneDate ? 'checked' : ''}" data-action="toggle-test-done" data-test-id="${escapeHtml(t.id)}">
                       ${doneDate ? '✓' : ''}
                     </button>
                     <div class="clean-test-info">
@@ -360,7 +360,7 @@ export function renderChecklistTimelineView(profile, uiState) {
                     </div>
                   </div>
                   <div class="clean-test-action">
-                    <button type="button" class="btn btn-outline btn-sm" data-action="open-test-detail" data-test-id="${t.id}">Where &amp; Prep</button>
+                    <button type="button" class="btn btn-outline btn-sm" data-action="open-test-detail" data-test-id="${escapeHtml(t.id)}">Where &amp; Prep</button>
                   </div>
                 </div>
               `;
@@ -389,7 +389,7 @@ export function renderChecklistTimelineView(profile, uiState) {
           return `
             <div class="card" style="padding:15px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;${doneDate ? 'background:#f8fbfa;border-color:#bbf7d0;' : ''}">
               <div style="display:flex;align-items:flex-start;gap:11px;">
-                <button type="button" class="check-circle ${doneDate ? 'checked' : ''}" data-action="toggle-test-done" data-test-id="${t.id}">
+                <button type="button" class="check-circle ${doneDate ? 'checked' : ''}" data-action="toggle-test-done" data-test-id="${escapeHtml(t.id)}">
                   ${doneDate ? '✓' : ''}
                 </button>
                 <div style="min-width:0;">
@@ -399,7 +399,7 @@ export function renderChecklistTimelineView(profile, uiState) {
               </div>
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding-left:33px;">
                 <span class="badge ${tier.badgeClass}">${tier.shortBadge}</span>
-                <button type="button" class="btn btn-outline btn-sm" data-action="open-test-detail" data-test-id="${t.id}">India Lab Guide ›</button>
+                <button type="button" class="btn btn-outline btn-sm" data-action="open-test-detail" data-test-id="${escapeHtml(t.id)}">India Lab Guide ›</button>
               </div>
             </div>
           `;
@@ -461,10 +461,10 @@ export function renderAccountAndProfilesSheet(vault, savedVaults) {
           <div style="display:flex;gap:6px;">
             ${
               !isCurrent
-                ? `<button type="button" class="btn btn-primary btn-sm" data-action="select-profile" data-profile-id="${p.id}">Switch</button>`
+                ? `<button type="button" class="btn btn-primary btn-sm" data-action="select-profile" data-profile-id="${escapeHtml(p.id)}">Switch</button>`
                 : `<span class="badge badge-rose">Active</span>`
             }
-            <button type="button" class="btn btn-outline btn-sm" data-action="edit-specific-profile" data-profile-id="${p.id}">Edit</button>
+            <button type="button" class="btn btn-outline btn-sm" data-action="edit-specific-profile" data-profile-id="${escapeHtml(p.id)}">Edit</button>
           </div>
         </div>
       `;
@@ -507,18 +507,21 @@ export function renderAccountAndProfilesSheet(vault, savedVaults) {
           </p>
           <form id="sakhi-login-form" class="stack" style="gap:8px;">
             <div style="display:flex;gap:6px;">
-              <input type="text" id="sakhi-three-words" class="input" placeholder="e.g. tulsi-pearl-sunrise" value="${vault.isGuest ? '' : escapeHtml(vault.vaultCode)}" />
+              <input type="text" id="sakhi-three-words" class="input notranslate" translate="no" autocomplete="off" placeholder="e.g. tulsi-pearl-sunrise" value="${vault.isGuest ? '' : escapeHtml(vault.vaultCode)}" />
               <button type="button" class="btn btn-secondary btn-sm" data-action="roll-three-words" style="flex-shrink:0;">🎲 3 Words</button>
             </div>
-            <input type="text" id="sakhi-contact-alias" class="input" placeholder="Optional phone or email lookup" value="${escapeHtml(vault.contactAlias || '')}" />
+            <input type="text" id="sakhi-contact-alias" class="input notranslate" translate="no" autocomplete="off" placeholder="Optional household tag (hashed locally, do not enter Aadhaar)" value="" />
             <button type="submit" class="btn btn-primary btn-sm">Save / Switch 3-Word Key</button>
           </form>
 
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
-            <button type="button" class="btn btn-outline btn-sm" data-action="export-vault-json">⬇️ Download Backup</button>
-            <label class="btn btn-outline btn-sm" style="cursor:pointer;">
-              ⬆️ Restore File
-              <input type="file" id="import-vault-input" accept="application/json" hidden />
+            <button type="button" class="btn btn-outline btn-sm" data-action="export-vault-encrypted">🔒 Encrypted Backup</button>
+            <button type="button" class="btn btn-outline btn-sm" data-action="export-vault-json">⬇️ Plain JSON</button>
+          </div>
+          <div style="margin-top:8px;">
+            <label class="btn btn-outline btn-block btn-sm" style="cursor:pointer;">
+              ⬆️ Restore Backup File (.json or encrypted)
+              <input type="file" id="import-vault-input" accept="application/json,.json" hidden />
             </label>
           </div>
         </div>
@@ -526,9 +529,9 @@ export function renderAccountAndProfilesSheet(vault, savedVaults) {
           : ''
       }
 
-      <div style="padding-top:8px;border-top:1px dashed var(--border-soft);display:flex;justify-content:space-between;align-items:center;">
-        <span class="body-xs">Return to home awareness story?</span>
+      <div style="padding-top:8px;border-top:1px dashed var(--border-soft);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
         <button type="button" class="btn btn-outline btn-sm" data-action="go-landing">← Home Page</button>
+        <button type="button" class="btn btn-outline btn-sm" style="color:var(--red-700);" data-action="wipe-local-data">🗑️ Wipe All Local Data</button>
       </div>
     </div>
   `;
@@ -552,8 +555,8 @@ export function renderSignInSheet(savedVaults) {
           <input type="text" id="signin-code" class="input" placeholder="e.g. tulsi-pearl-sunrise" />
         </div>
         <div class="field-group">
-          <label class="field-label" for="signin-alias">Or Linked Phone / Email</label>
-          <input type="text" id="signin-alias" class="input" placeholder="e.g. +91 98765 43210" />
+          <label class="field-label" for="signin-alias">Or Optional Household Lookup Tag</label>
+          <input type="text" id="signin-alias" class="input notranslate" translate="no" autocomplete="off" placeholder="e.g. sharma-home" />
         </div>
         <button type="submit" class="btn btn-primary btn-block">Open My Health Dashboard →</button>
       </form>
@@ -654,6 +657,13 @@ export function renderProfileEditorSheet(profile, isNew = false) {
               `
             ).join('')}
           </div>
+        </div>
+
+        <div id="prof-guardian-wrap" style="${Number(profile.age) < 18 ? '' : 'display:none;'}background:var(--rose-50);padding:11px 13px;border-radius:12px;border:1px solid #fecdd3;">
+          <label style="display:flex;align-items:flex-start;gap:8px;font-size:0.78rem;color:var(--plum-900);cursor:pointer;">
+            <input type="checkbox" id="prof-guardian-consent" ${profile.guardianAffirmed ? 'checked' : ''} style="margin-top:2px;" />
+            <span><strong>Parent / Guardian Consent (DPDP Sec. 9 &amp; GDPR Art. 8):</strong> For profiles under 18, I confirm I am the parent or lawful guardian managing this local health schedule.</span>
+          </label>
         </div>
 
         <div style="display:flex;gap:8px;margin-top:6px;">

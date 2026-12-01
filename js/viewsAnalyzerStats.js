@@ -108,7 +108,7 @@ export function renderLabAnalyzerView(profile, draftValues, uiState) {
         ${reports
           .map(
             (rep, idx) => `
-            <button type="button" class="filter-pill ${idx === 0 && !uiState.loadedReportId ? 'active' : uiState.loadedReportId === rep.id ? 'active' : ''}" data-action="load-saved-report" data-report-id="${rep.id}">
+            <button type="button" class="filter-pill ${idx === 0 && !uiState.loadedReportId ? 'active' : uiState.loadedReportId === rep.id ? 'active' : ''}" data-action="load-saved-report" data-report-id="${escapeHtml(rep.id)}">
               📄 ${escapeHtml(rep.date)}${rep.note ? ' • ' + escapeHtml(rep.note.length > 26 ? rep.note.slice(0, 25) + '…' : rep.note) : ''}
             </button>
           `
@@ -138,14 +138,22 @@ export function renderLabAnalyzerView(profile, draftValues, uiState) {
 
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">
-            <div class="h3">⚡ Quick Paste from Path Lab / SMS</div>
-            <span class="badge badge-clinic" title="Planned Phase 2 Feature">📷 AI Scan • Soon</span>
+            <div class="h3">⚡ Scan or Paste Lab Report</div>
+            <label class="btn btn-primary btn-sm" style="cursor:pointer;padding:4px 10px;font-size:0.74rem;">
+              📷 Scan Image / PDF
+              <input type="file" accept="image/*,application/pdf" data-scan-role="lab_report" class="doc-scan-input" hidden />
+            </label>
           </div>
+          ${
+            uiState.scanningBusy
+              ? `<div style="margin-bottom:8px;padding:8px 10px;border-radius:9px;background:var(--indigo-50);color:var(--indigo-700);font-size:0.76rem;font-weight:700;">⏳ ${escapeHtml(uiState.scanningStatus || 'Reading report in memory & discarding file…')}</div>`
+              : ''
+          }
           <textarea
             id="paste-lab-textarea"
             class="textarea"
             rows="3"
-            placeholder="Paste text from Dr. Lal PathLabs / Tata 1mg / Thyrocare report… e.g. Hemoglobin: 10.8, Ferritin: 13, TSH: 5.4, Vitamin D: 15, Endometrial Thickness: 6.2 mm"
+            placeholder="Or paste text from CBC / Lal PathLabs / 1mg / Thyrocare report… e.g. Hemoglobin (Hb): 12.5, Platelet Count: 70000, TSH: 5.4, Vitamin D: 15"
           ></textarea>
           <div style="display:flex;gap:6px;margin-top:8px;">
             <button type="button" class="btn btn-secondary btn-sm" data-action="parse-pasted-report" style="flex:1;">

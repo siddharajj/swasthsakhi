@@ -2,6 +2,8 @@
 // Ensures first-time visitors land on the Data & Story Hook page (NOT random demo profiles),
 // can optionally try the interactive Demo (Maa & Ananya), or build their own clean profile.
 
+import { hashLookupTag } from './security.js';
+
 const STORAGE_INDEX_KEY = 'swasthsakhi_vault_index_v2';
 const ACTIVE_VAULT_KEY = 'swasthsakhi_active_code_v2';
 const PREFS_KEY = 'swasthsakhi_ui_prefs_v2';
@@ -16,8 +18,17 @@ const WORD_BANK_3 = [
   'sunrise', 'dawn', 'asha', 'kiran', 'tara', 'shanti', 'jyoti', 'sakhi', 'light', 'spring', 'bloom', 'smile'
 ];
 
+function cryptoRandomIndex(max) {
+  if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
+    const arr = new Uint32Array(1);
+    crypto.getRandomValues(arr);
+    return arr[0] % max;
+  }
+  return Math.floor(Math.random() * max);
+}
+
 export function generateThreeWordKey() {
-  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const pick = (arr) => arr[cryptoRandomIndex(arr.length)];
   return `${pick(WORD_BANK_1)}-${pick(WORD_BANK_2)}-${pick(WORD_BANK_3)}`;
 }
 
@@ -217,19 +228,29 @@ export function saveVault(vault) {
   safeSet(ACTIVE_VAULT_KEY, vault.vaultCode);
 }
 
-export function createPersonalVaultFromOnboarding(firstProfile, { threeWordCode = '', contactAlias = '' } = {}) {
+export function createPersonalVaultFromOnboarding(
+  firstProfile,
+  { threeWordCode = '', contactAlias = '', guardianAffirmed = false } = {}
+) {
   const index = safeGet(STORAGE_INDEX_KEY) || {};
   const cleanCode = normalizeThreeWordKey(threeWordCode);
-  const cleanAlias = String(contactAlias || '').trim().toLowerCase();
+  const tagHash = hashLookupTag(contactAlias);
   const isNamedKey = Boolean(cleanCode);
   const vaultCode = cleanCode || 'local-personal';
+  const today = new Date().toISOString().slice(0, 10);
 
   const newVault = {
     vaultCode,
     isDemo: false,
     isGuest: !isNamedKey,
-    contactAlias: cleanAlias,
-    createdAt: new Date().toISOString().slice(0, 10),
+    lookupTagHash: tagHash,
+    createdAt: today,
+    consentRecord: {
+      policyVersion: 'dpdp-gdpr-2026.1',
+      consentedAt: today,
+      localOnlyPurpose: true,
+      guardianVerifiedForMinors: Boolean(guardianAffirmed)
+    },
     activeProfileId: firstProfile.id,
     profiles: [firstProfile]
   };
@@ -243,16 +264,19 @@ export function createPersonalVaultFromOnboarding(firstProfile, { threeWordCode 
 export function signInExistingVault({ threeWordCode, contactAlias }) {
   const index = safeGet(STORAGE_INDEX_KEY) || {};
   const cleanCode = normalizeThreeWordKey(threeWordCode);
-  const cleanAlias = String(contactAlias || '').trim().toLowerCase();
+  const tagHash = hashLookupTag(contactAlias);
+  const legacyAlias = String(contactAlias || '').trim().toLowerCase();
 
   if (cleanCode && index[cleanCode]) {
     safeSet(ACTIVE_VAULT_KEY, cleanCode);
     return index[cleanCode];
   }
 
-  if (cleanAlias) {
+  if (tagHash) {
     const matched = Object.values(index).find(
-      (v) => v.contactAlias && v.contactAlias.toLowerCase() === cleanAlias
+      (v) =>
+        (v.lookupTagHash && v.lookupTagHash === tagHash) ||
+        (v.contactAlias && v.contactAlias.toLowerCase() === legacyAlias)
     );
     if (matched) {
       safeSet(ACTIVE_VAULT_KEY, matched.vaultCode);
@@ -265,7 +289,7 @@ export function signInExistingVault({ threeWordCode, contactAlias }) {
 export function upgradeVaultWithSakhiKey(currentVault, { threeWordCode, contactAlias }) {
   const index = safeGet(STORAGE_INDEX_KEY) || {};
   const cleanCode = normalizeThreeWordKey(threeWordCode) || generateThreeWordKey();
-  const cleanAlias = String(contactAlias || '').trim().toLowerCase();
+  const tagHash = contactAlias ? hashLookupTag(contactAlias) : currentVault.lookupTagHash || '';
 
   // Check if switching to another already-saved vault
   if (index[cleanCode] && cleanCode !== currentVault.vaultCode) {
@@ -273,12 +297,15 @@ export function upgradeVaultWithSakhiKey(currentVault, { threeWordCode, contactA
     return { vault: index[cleanCode], mode: 'switched' };
   }
 
+  const cloned = JSON.parse(JSON.stringify(currentVault));
+  delete cloned.contactAlias;
+
   const updated = {
-    ...JSON.parse(JSON.stringify(currentVault)),
+    ...cloned,
     vaultCode: cleanCode,
     isDemo: false,
     isGuest: false,
-    contactAlias: cleanAlias
+    lookupTagHash: tagHash
   };
 
   index[cleanCode] = updated;
@@ -300,7 +327,6 @@ export function listSavedVaultSummaries() {
   return Object.values(index).map((v) => ({
     vaultCode: v.vaultCode,
     isGuest: !!v.isGuest,
-    contactAlias: v.contactAlias || '',
     profileCount: (v.profiles || []).length,
     names: (v.profiles || []).map((p) => p.name).join(', ')
   }));

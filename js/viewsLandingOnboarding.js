@@ -59,12 +59,12 @@ export function renderLandingPageView() {
       <section class="how-grid">
         <div class="card" style="border-top:4px solid var(--plum-800);">
           <div class="eyebrow">1. Why We Built This</div>
-          <h2 class="h2" style="margin-top:4px;">Preventive Care Built for Indian Women, Not Western Defaults</h2>
+          <h2 class="h2" style="margin-top:4px;">Designed for Indian Biology &amp; Real Lab Access</h2>
           <p class="body-sm" style="margin-top:8px;">
-            Across India, routine women’s health checks rarely happen until a symptom becomes urgent. Over <strong>98% of women aged 30 to 49</strong> have never had a cervical screen, while low iron reserves, B12 deficiency, thyroid shifts, and early bone loss often go unnoticed for years.
+            Most health apps copy Western clinical timelines, assuming menopause happens at 51 or 52, using BMI 25 cutoffs, and expecting a GP referral before every routine blood test.
           </p>
           <p class="body-xs" style="margin-top:8px;">
-            Most global health apps also assume Western timelines like menopause at 51 or 52 and require a GP referral before every lab test. In India, natural menopause arrives closer to <strong>46.2 years</strong>, <strong>57% of women live with anemia</strong>, and Swasth Sakhi maps what you can book directly from home versus at a clinic.
+            Indian women’s biology and healthcare work differently: natural menopause arrives closer to <strong>46.2 years</strong>, metabolic risk rises from <strong>BMI 23</strong>, and vegetarian diets make low Ferritin and B12 common. Swasth Sakhi aligns checks to Indian guidelines and clearly separates walk-in home blood draws from clinic scans.
           </p>
         </div>
 

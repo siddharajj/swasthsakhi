@@ -59,12 +59,12 @@ export function renderLandingPageView() {
       <section class="how-grid">
         <div class="card" style="border-top:4px solid var(--plum-800);">
           <div class="eyebrow">1. Why We Built This</div>
-          <h2 class="h2" style="margin-top:4px;">Born From a Real Family Wake-Up Call</h2>
+          <h2 class="h2" style="margin-top:4px;">Preventive Care Built for Indian Women, Not Western Defaults</h2>
           <p class="body-sm" style="margin-top:8px;">
-            When a mother goes through post-menopausal bleeding or months of unexplained tiredness, families realise how little preventive guidance women actually receive.
+            Across India, routine women’s health checks rarely happen until a symptom becomes urgent. Over <strong>98% of women aged 30 to 49</strong> have never had a cervical screen, while low iron reserves, B12 deficiency, thyroid shifts, and early bone loss often go unnoticed for years.
           </p>
           <p class="body-xs" style="margin-top:8px;">
-            Most Western health apps assume menopause happens at 51 or 52 and expect a GP visit before every blood test. In India, menopause arrives closer to <strong>46.2 years</strong>, <strong>57% of women have anemia</strong>, and many routine blood tests can be booked directly with a pathology lab from home once you know what to ask for.
+            Most global health apps also assume Western timelines like menopause at 51 or 52 and require a GP referral before every lab test. In India, natural menopause arrives closer to <strong>46.2 years</strong>, <strong>57% of women live with anemia</strong>, and Swasth Sakhi maps what you can book directly from home versus at a clinic.
           </p>
         </div>
 

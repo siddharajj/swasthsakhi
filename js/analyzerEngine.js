@@ -508,18 +508,19 @@ export function parseLabReportText(rawText) {
   const text = String(rawText || '');
   const extracted = {};
 
+  const sep = '(?:\\s*(?:[:\\-=]|is|was|came(?:\\s+to|\\s+out)?|around|at))?\\s*';
   const patterns = [
-    { key: 'hemoglobin', rx: /(?:ha?emoglobin|\bhb\b)\s*[:\-=]?\s*(\d{1,2}(?:\.\d{1,2})?)/i },
-    { key: 'ferritin', rx: /ferritin\s*[:\-=]?\s*(\d{1,3}(?:\.\d{1,2})?)/i },
+    { key: 'hemoglobin', rx: new RegExp(`(?:ha?emoglobin|\\bhb\\b)${sep}(\\d{1,2}(?:\\.\\d{1,2})?)`, 'i') },
+    { key: 'ferritin', rx: new RegExp(`fer+itin${sep}(\\d{1,3}(?:\\.\\d{1,2})?)`, 'i') },
     { key: 'tsh', rx: /\btsh\b[^0-9\n]{0,25}?(\d{1,2}(?:\.\d{1,3})?)/i },
     { key: 'hba1c', rx: /hba1c[^0-9\n]{0,20}?(\d{1,2}(?:\.\d{1,2})?)/i },
-    { key: 'fasting_glucose', rx: /(?:fasting\s*(?:blood)?\s*(?:sugar|glucose)|\bfbs\b)\s*[:\-=]?\s*(\d{2,3}(?:\.\d)?)/i },
-    { key: 'fasting_insulin', rx: /(?:fasting\s*insulin|\binsulin\s*\(?fasting\)?)\s*[:\-=]?\s*(\d{1,2}(?:\.\d{1,2})?)/i },
-    { key: 'vit_d', rx: /(?:vitamin\s*d|25[\s\-]*oh\s*vit(?:amin)?\s*d)\s*[:\-=]?\s*(\d{1,3}(?:\.\d{1,2})?)/i },
-    { key: 'vit_b12', rx: /(?:vitamin\s*b[\s\-]*12|\bb12\b)\s*[:\-=]?\s*(\d{2,4}(?:\.\d)?)/i },
-    { key: 'ldl', rx: /\bldl\b(?:\s*cholesterol)?\s*[:\-=]?\s*(\d{2,3}(?:\.\d)?)/i },
-    { key: 'tvs_et_mm', rx: /(?:endometrial\s*thickness|\bet\b\s*thickness|endometrium)\s*[:\-=]?\s*(\d{1,2}(?:\.\d)?)\s*(?:mm)?/i },
-    { key: 'dexa_tscore', rx: /t[\s\-]*score\s*[:\-=]?\s*(-?\d(?:\.\d)?)/i }
+    { key: 'fasting_glucose', rx: new RegExp(`(?:fasting\\s*(?:blood)?\\s*(?:sugar|glucose)|\\bfbs\\b)${sep}(\\d{2,3}(?:\\.\\d)?)`, 'i') },
+    { key: 'fasting_insulin', rx: new RegExp(`(?:fasting\\s*insulin|\\binsulin\\s*\\(?fasting\\)?)${sep}(\\d{1,2}(?:\\.\\d{1,2})?)`, 'i') },
+    { key: 'vit_d', rx: new RegExp(`(?:vitamin\\s*d(?:3)?|25[\\s\\-]*oh\\s*vit(?:amin)?\\s*d|\\bvit\\s*d(?:3)?\\b)${sep}(\\d{1,3}(?:\\.\\d{1,2})?)`, 'i') },
+    { key: 'vit_b12', rx: new RegExp(`(?:vitamin\\s*b[\\s\\-]*12|\\bb[\\s\\-]*12\\b)${sep}(\\d{2,4}(?:\\.\\d)?)`, 'i') },
+    { key: 'ldl', rx: new RegExp(`\\bldl\\b(?:\\s*cholesterol)?${sep}(\\d{2,3}(?:\\.\\d)?)`, 'i') },
+    { key: 'tvs_et_mm', rx: new RegExp(`(?:endometrial\\s*thickness|\\bet\\b\\s*thickness|endometrium)${sep}(\\d{1,2}(?:\\.\\d)?)\\s*(?:mm)?`, 'i') },
+    { key: 'dexa_tscore', rx: new RegExp(`t[\\s\\-]*score${sep}(-?\\d(?:\\.\\d)?)`, 'i') }
   ];
 
   for (const p of patterns) {

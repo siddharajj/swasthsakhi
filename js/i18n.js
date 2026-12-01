@@ -31,8 +31,9 @@ const UI_STRINGS = {
   en: {
     appTagline: 'India Women’s Preventive Health & Care Plan',
     safetyNotice: 'Educational wellness guide — not medical diagnosis or prescription.',
-    navPlan: 'Care Plan',
-    navChecklist: 'Checklist',
+    navPlan: 'Dashboard',
+    navChecklist: 'Schedule',
+    navVault: 'Scan Report / Rx',
     navAnalyzer: 'Lab Check',
     navStats: 'Data & Gap',
     navProfiles: 'Family',
@@ -41,8 +42,9 @@ const UI_STRINGS = {
   hi: {
     appTagline: 'भारतीय महिलाओं का स्वास्थ्य व जांच प्लान',
     safetyNotice: 'केवल स्वास्थ्य जागरूकता — यह डॉक्टरी सलाह या इलाज नहीं है।',
-    navPlan: 'हेल्थ प्लान',
-    navChecklist: 'चेकलिस्ट',
+    navPlan: 'डैशबोर्ड',
+    navChecklist: 'शेड्यूल',
+    navVault: 'रिपोर्ट व पर्ची',
     navAnalyzer: 'रिपोर्ट समझें',
     navStats: 'आंकड़े',
     navProfiles: 'परिवार',

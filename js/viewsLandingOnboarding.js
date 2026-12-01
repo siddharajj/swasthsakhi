@@ -1,15 +1,16 @@
-// SwasthSakhi — Stage 1 (Data & Story Hook Landing Page) + Stage 2 (Guided 3-Step Profile Wizard)
+// SwasthSakhi — Strengthened First-Page Story + Medically Relevant 4-Step Clinical Intake Wizard
 import { LIFE_PHASES, CONDITIONS_CATALOG } from './clinicalData.js';
-import { HERO_STATS, SCREENING_GAP_BARS, PMB_SPOTLIGHT } from './statsData.js';
+import { MEDICATION_CLASSES } from './medicationsEngine.js';
+import { HERO_STATS, SCREENING_GAP_BARS } from './statsData.js';
 import { escapeHtml } from './viewsPlan.js';
 
 export function renderLandingPageView() {
   const gapBarsHtml = SCREENING_GAP_BARS.map(
     (item) => `
       <div style="margin-top:12px;">
-        <div style="display:flex;justify-content:space-between;font-size:0.82rem;font-weight:700;margin-bottom:4px;">
+        <div style="display:flex;justify-content:space-between;font-size:0.82rem;font-weight:700;margin-bottom:4px;gap:8px;">
           <span>${escapeHtml(item.label)}</span>
-          <span style="color:var(--plum-800);">India: ${item.screenedPct}% <span style="color:var(--text-muted);font-weight:500;">(Goal ${item.targetPct}%)</span></span>
+          <span style="color:var(--plum-800);flex-shrink:0;">India: ${item.screenedPct}% <span style="color:var(--text-muted);font-weight:500;">(Goal ${item.targetPct}%)</span></span>
         </div>
         <div class="progress-track" style="height:10px;background:#f4e6e9;">
           <div class="progress-fill" style="width:${Math.max(2.5, item.screenedPct)}%"></div>
@@ -20,35 +21,77 @@ export function renderLandingPageView() {
 
   return `
     <div class="stack" style="gap:28px;">
-      <!-- HERO SECTION: Emotional Story Hook + Illustration + Dual Clear CTAs -->
+      <!-- HERO SECTION: Stronger Mission Hook + Illustration + Clear Action Path -->
       <section class="landing-hero">
         <div>
-          <span class="badge badge-rose">🇮🇳 Bridging India’s Women’s Health Gap</span>
+          <span class="badge badge-rose">🇮🇳 Closing India’s Preventive Women’s Health Gap</span>
           <h1 class="hero-headline">
-            98% of women in India have never had a routine cervical screen.
+            98% of women in India have never had a routine cervical screen. Don’t wait for a scare to start.
           </h1>
           <p class="hero-lead">
-            Across generations, Indian women look after everyone at home first—while silent anemia, earlier menopause at 46, and warning signs like post-menopausal spotting go unchecked until urgent.
+            In most Indian homes, mothers, wives, and daughters put the entire household’s health ahead of their own—until silent anemia, thyroid shifts, osteoporosis, or unexpected post-menopausal bleeding forces an emergency hospital visit.
+          </p>
+          <p class="body-sm" style="margin-top:8px;font-weight:650;color:var(--plum-900);">
+            SwasthSakhi turns fragmented Indian lab tests, prescriptions, and life-stage screenings into one private, personalised care plan—for yourself or the women you love.
           </p>
           <div class="hero-cta-row">
             <button type="button" class="btn btn-primary btn-lg" data-action="start-onboarding">
-              Build Personalised Plan →
+              Start 2-Minute Health Profile →
             </button>
             <button type="button" class="btn btn-secondary btn-lg" data-action="enter-demo-mode">
               Explore Live Demo (Maa &amp; Ananya)
             </button>
           </div>
           <div class="body-xs" style="margin-top:14px;">
-            ✓ Free &amp; login-free &nbsp;•&nbsp; ✓ Teenage (13+) to Senior (65+) &nbsp;•&nbsp; ✓ 100% private on your device
+            ✓ 100% Free ($0) &amp; Login-Free &nbsp;•&nbsp; ✓ Scans Lab Reports &amp; Prescriptions &nbsp;•&nbsp; ✓ 22 Indian Languages
           </div>
         </div>
 
         <div class="hero-image-card">
           <img src="./assets/hero-women.jpg" alt="Three generations of Indian women smiling together" />
           <div class="hero-image-caption">
-            <span>From adolescence &amp; motherhood to post-menopause</span>
+            <span>Personalised from Adolescence (13+) to Senior Years (65+)</span>
             <span class="badge badge-home">FOGSI &amp; ICMR Aligned</span>
           </div>
+        </div>
+      </section>
+
+      <!-- CORE MISSION PILLARS: WHY WE BUILT THIS • WHO THIS IS FOR • WHAT TO DO NEXT -->
+      <section class="how-grid">
+        <div class="card" style="border-top:4px solid var(--plum-800);">
+          <div class="eyebrow">1. Why We Built This</div>
+          <h2 class="h2" style="margin-top:4px;">Born From a Real Family Wake-Up Call</h2>
+          <p class="body-sm" style="margin-top:8px;">
+            When a mother experiences post-menopausal bleeding or unexplained fatigue, families suddenly realize there was never a clear preventive chart to follow.
+          </p>
+          <p class="body-xs" style="margin-top:8px;">
+            Generic Western apps assume menopause at 51–52 and doctor referrals for every blood test. Indian women reach menopause ~5 years earlier (<strong>46.2 yrs</strong>), face <strong>57% anemia</strong>, and can book direct NABL home blood draws—if they know <em>what</em> to check and <em>when</em>.
+          </p>
+        </div>
+
+        <div class="card" style="border-top:4px solid var(--rose-600);">
+          <div class="eyebrow">2. Who This Is For</div>
+          <h2 class="h2" style="margin-top:4px;">Every Woman &amp; Caregiving Family</h2>
+          <ul style="margin-top:10px;padding-left:16px;display:flex;flex-direction:column;gap:7px;font-size:0.83rem;color:var(--text-secondary);">
+            <li><strong>Sons &amp; Daughters</strong> organising annual checkups, bone/heart scans, and prescriptions for Moms, Aunts &amp; Grandmothers (45–80+).</li>
+            <li><strong>Women in their 20s–40s</strong> managing cycles, PCOS, thyroid, pregnancy planning, antenatal care, or early perimenopause.</li>
+            <li><strong>Teens &amp; Parents (13–19)</strong> catching silent iron/B12 depletion and scheduling HPV vaccination (<em>Cervavac</em>) on time.</li>
+          </ul>
+        </div>
+
+        <div class="card card-subtle" style="border-top:4px solid var(--teal-600);display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+          <div>
+            <div class="eyebrow" style="color:var(--teal-700);">3. What To Do Next</div>
+            <h2 class="h2" style="margin-top:4px;">Your 3-Step Next Action</h2>
+            <ol style="margin-top:10px;padding-left:18px;display:flex;flex-direction:column;gap:7px;font-size:0.83rem;color:var(--text-main);">
+              <li><strong>Build a Medical Profile (2 mins):</strong> Share age, life stage, menstrual/pregnancy history &amp; family risk.</li>
+              <li><strong>Scan Prescriptions &amp; Reports:</strong> Snap a photo or upload a PDF to tailor checks around current medicines &amp; doctor orders.</li>
+              <li><strong>Follow &amp; Ask Sakhi AI:</strong> Track due dates and chat in your preferred language for plain-English/regional report literacy.</li>
+            </ol>
+          </div>
+          <button type="button" class="btn btn-primary btn-block" data-action="start-onboarding">
+            Begin Step 1: Build Profile →
+          </button>
         </div>
       </section>
 
@@ -72,74 +115,41 @@ export function renderLandingPageView() {
         </div>
       </section>
 
-      <!-- 2 VISUAL INSIGHT CARDS (Clean & Scannable — Zero Text Walls) -->
+      <!-- 2 VISUAL INSIGHT CARDS -->
       <section class="stats-two-col">
         <div class="card">
           <div class="eyebrow">Preventive Screening Deficit</div>
           <h3 class="h2" style="margin-top:2px;">Actual Screening vs. Safe Targets</h3>
           <p class="body-sm" style="margin-top:4px;">
-            Most life-threatening women’s conditions—cervical changes, breast lumps, silent bone loss—are highly treatable when caught before symptoms escalate.
+            Cervical dysplasia, breast lumps, and osteopenia are overwhelmingly manageable when caught early—yet screening remains below 2% nationally.
           </p>
           <div style="margin-top:8px;">${gapBarsHtml}</div>
         </div>
 
-        <div class="card card-subtle" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
+        <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
           <div>
-            <div class="eyebrow">Real-Life Family Catalyst</div>
-            <h3 class="h2" style="margin-top:2px;">Why Earlier Checks &amp; Red-Flag Awareness Matter</h3>
+            <div class="eyebrow">Symptom + Screening Awareness</div>
+            <h3 class="h2" style="margin-top:2px;">Why Post-Menopausal Spotting &amp; Early Bone Scans Matter</h3>
             <p class="body-sm" style="margin-top:6px;">
-              Indian women reach menopause ~5 years earlier (<strong>46.2 yrs</strong>) than Western apps assume—and symptoms like <strong>post-menopausal bleeding</strong> are often brushed off out of hesitation.
+              Routine blood tests alone don’t catch everything. Knowing red-flag symptoms—like <strong>any bleeding 12+ months after menopause</strong>—prevents months of anxious delay.
             </p>
             <div class="grid-2" style="margin-top:14px;">
-              <div style="background:#fff;padding:12px;border-radius:12px;border:1px solid #f6d8df;">
+              <div style="background:var(--teal-50);padding:12px;border-radius:12px;border:1px solid #99f6e4;">
                 <div style="font-size:1.25rem;font-weight:900;color:var(--teal-700);">75% – 90%</div>
-                <div class="body-xs" style="margin-top:2px;">Of post-menopausal bleeding cases turn out <strong>benign</strong> (like simple endometrial thickening)</div>
+                <div class="body-xs" style="margin-top:2px;color:#115e59;">Of post-menopausal bleeding cases turn out <strong>benign</strong> (like simple endometrial thickening)</div>
               </div>
-              <div style="background:#fff;padding:12px;border-radius:12px;border:1px solid #f6d8df;">
+              <div style="background:var(--rose-50);padding:12px;border-radius:12px;border:1px solid #fecdd3;">
                 <div style="font-size:1.25rem;font-weight:900;color:var(--plum-800);">10% – 25%</div>
-                <div class="body-xs" style="margin-top:2px;">Require ruling out uterine or cervical malignancy via a quick <strong>TVS Ultrasound</strong></div>
+                <div class="body-xs" style="margin-top:2px;color:var(--plum-900);">Involve uterine or cervical malignancy caught early via a quick <strong>TVS Ultrasound</strong></div>
               </div>
             </div>
           </div>
-          <div style="font-size:0.8rem;color:var(--plum-900);font-weight:600;background:#fff;padding:10px 13px;border-radius:11px;">
-            💡 Knowing <em>which</em> tests you can book directly at an Indian path lab vs. when to see a Gynecologist removes hesitation.
-          </div>
-        </div>
-      </section>
-
-      <!-- 3-STEP HOW IT WORKS -->
-      <section class="card">
-        <div class="eyebrow">Simple, Calm &amp; Practical</div>
-        <h2 class="h2" style="margin-top:2px;margin-bottom:16px;">How SwasthSakhi Builds Her Health Care Plan</h2>
-        <div class="how-grid">
-          <div style="padding:14px;border-radius:14px;background:var(--bg-canvas);">
-            <div class="step-num">1</div>
-            <div class="h3">Select Life Stage &amp; History</div>
-            <p class="body-xs" style="margin-top:4px;">Tailored for Yourself, your Mom, or Sister—covering Teenage, Pregnancy, Perimenopause, Post-Menopause &amp; Senior years.</p>
-          </div>
-          <div style="padding:14px;border-radius:14px;background:var(--bg-canvas);">
-            <div class="step-num">2</div>
-            <div class="h3">Follow a Clean Yearly Dashboard</div>
-            <p class="body-xs" style="margin-top:4px;">Batches tests into <strong>1 Morning Home Blood Draw (No GP needed)</strong> + <strong>1 Clinic Visit</strong> with realistic ₹ INR estimates.</p>
-          </div>
-          <div style="padding:14px;border-radius:14px;background:var(--bg-canvas);">
-            <div class="step-num">3</div>
-            <div class="h3">Understand Lab &amp; Scan Numbers</div>
-            <p class="body-xs" style="margin-top:4px;">Paste values from Lal PathLabs / 1mg / TVS scans to see plain-language context and questions to ask your doctor.</p>
-          </div>
-        </div>
-
-        <div style="margin-top:20px;padding-top:18px;border-top:1px solid var(--border-soft);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
-          <div>
-            <div class="h3">Ready to create a plan for yourself or your mother?</div>
-            <div class="body-xs">Takes less than 60 seconds • Or explore the pre-built Maa &amp; Ananya demo first.</div>
-          </div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;">
-            <button type="button" class="btn btn-outline" data-action="enter-demo-mode">
-              Preview Demo
+            <button type="button" class="btn btn-primary" style="flex:1;" data-action="start-onboarding">
+              Create Personalised Plan →
             </button>
-            <button type="button" class="btn btn-primary" data-action="start-onboarding">
-              Start Personalised Plan →
+            <button type="button" class="btn btn-outline" data-action="enter-demo-mode">
+              Try Demo First
             </button>
           </div>
         </div>
@@ -148,15 +158,18 @@ export function renderLandingPageView() {
   `;
 }
 
+// Medically Relevant 4-Step Clinical Intake Questionnaire
 export function renderOnboardingWizardView(wizard) {
   const step = wizard.step || 1;
-  const pct = step === 1 ? 33 : step === 2 ? 66 : 100;
+  const totalSteps = 4;
+  const pct = Math.round((step / totalSteps) * 100);
+  const mh = wizard.medicalHistory || {};
 
   let stepContent = '';
 
   if (step === 1) {
     const relChoices = [
-      { id: 'Self', icon: '🙋‍♀️', title: 'For Myself', sub: 'Personal annual screening & lab tracker' },
+      { id: 'Self', icon: '🙋‍♀️', title: 'For Myself', sub: 'Personal screening, lab & prescription plan' },
       { id: 'Mother', icon: '💐', title: 'For My Mother / MIL', sub: 'Menopause, bone, heart & symptom care' },
       { id: 'Sister / Family', icon: '👭', title: 'Sister / Daughter / Family', sub: 'Teenage, reproductive or antenatal plan' }
     ];
@@ -164,8 +177,8 @@ export function renderOnboardingWizardView(wizard) {
     stepContent = `
       <div class="stack" style="gap:18px;">
         <div>
-          <h1 class="h1">Who are we building this health plan for?</h1>
-          <p class="body-sm" style="margin-top:4px;">You can always add more family members later from your dashboard.</p>
+          <h1 class="h1">1. Basics, Body Metrics &amp; Diet</h1>
+          <p class="body-sm" style="margin-top:4px;">Asian-Indian metabolic thresholds (BMI ≥ 23) and dietary patterns help calibrate iron, B12, and sugar screening.</p>
         </div>
 
         <div class="relation-grid">
@@ -173,8 +186,8 @@ export function renderOnboardingWizardView(wizard) {
             .map(
               (rc) => `
               <button type="button" class="choice-tile ${wizard.relation === rc.id ? 'selected' : ''}" data-action="wiz-pick-relation" data-relation="${escapeHtml(rc.id)}">
-                <div style="font-size:1.5rem;">${rc.icon}</div>
-                <div class="h3" style="margin-top:6px;">${escapeHtml(rc.title)}</div>
+                <div style="font-size:1.45rem;">${rc.icon}</div>
+                <div class="h3" style="margin-top:5px;">${escapeHtml(rc.title)}</div>
                 <div class="body-xs" style="margin-top:2px;">${escapeHtml(rc.sub)}</div>
               </button>
             `
@@ -193,82 +206,234 @@ export function renderOnboardingWizardView(wizard) {
           </div>
         </div>
 
-        <div style="display:flex;justify-content:space-between;align-items:center;padding-top:8px;">
-          <button type="button" class="btn btn-outline" data-action="wiz-cancel">← Back</button>
-          <button type="button" class="btn btn-primary" data-action="wiz-next-1">Continue to Life Stage →</button>
-        </div>
-      </div>
-    `;
-  } else if (step === 2) {
-    stepContent = `
-      <div class="stack" style="gap:18px;">
-        <div>
-          <h1 class="h1">Which phase of life is ${escapeHtml(wizard.name || 'she')} in?</h1>
-          <p class="body-sm" style="margin-top:4px;">We highlighted a suggested stage for age ${escapeHtml(wizard.age)} — pick whichever fits best right now.</p>
-        </div>
-
-        <div class="phase-grid">
-          ${LIFE_PHASES.map(
-            (lp) => `
-              <button type="button" class="choice-tile ${wizard.phase === lp.id ? 'selected' : ''}" data-action="wiz-pick-phase" data-phase="${lp.id}">
-                <div style="font-size:1.35rem;">${lp.icon}</div>
-                <div style="font-size:0.86rem;font-weight:800;margin-top:5px;color:var(--text-main);">${escapeHtml(lp.label)}</div>
-                <div class="body-xs" style="margin-top:2px;">${escapeHtml(lp.ageHint)}</div>
-              </button>
-            `
-          ).join('')}
-        </div>
-
-        <div style="display:flex;justify-content:space-between;align-items:center;padding-top:8px;">
-          <button type="button" class="btn btn-outline" data-action="wiz-prev" data-target="1">← Back</button>
-          <button type="button" class="btn btn-primary" data-action="wiz-next-2">Continue to Health History →</button>
-        </div>
-      </div>
-    `;
-  } else {
-    const selectedSet = new Set(wizard.conditions || []);
-    stepContent = `
-      <form id="wiz-finish-form" class="stack" style="gap:18px;">
-        <div>
-          <h1 class="h1">Any specific health history to tailor for?</h1>
-          <p class="body-sm" style="margin-top:4px;">Optional — select any that apply, or leave blank for a standard preventive screening plan.</p>
-        </div>
-
-        <div class="chip-grid">
-          ${CONDITIONS_CATALOG.map(
-            (c) => `
-              <button type="button" class="SelectableChip ${selectedSet.has(c.id) ? 'selected' : ''}" data-action="wiz-toggle-cond" data-cond-id="${c.id}">
-                ${escapeHtml(c.label)}
-              </button>
-            `
-          ).join('')}
-        </div>
-
-        <div class="grid-2 grid-2-responsive" style="padding-top:4px;">
+        <div class="grid-2 grid-2-responsive">
           <div class="field-group">
-            <label class="field-label" for="wiz-height">Height in cm (Optional, for Asian-Indian BMI)</label>
+            <label class="field-label" for="wiz-height">Height in cm (Optional)</label>
             <input type="number" id="wiz-height" class="input" min="110" max="210" placeholder="e.g. 158" value="${escapeHtml(wizard.heightCm || '')}" />
           </div>
           <div class="field-group">
             <label class="field-label" for="wiz-weight">Weight in kg (Optional)</label>
-            <input type="number" id="wiz-weight" class="input" min="25" max="180" placeholder="e.g. 60" value="${escapeHtml(wizard.weightKg || '')}" />
+            <input type="number" id="wiz-weight" class="input" min="25" max="180" placeholder="e.g. 62" value="${escapeHtml(wizard.weightKg || '')}" />
           </div>
+        </div>
+
+        <div class="grid-2 grid-2-responsive">
+          <div class="field-group">
+            <label class="field-label" for="wiz-diet">Dietary Pattern (Impacts B12 &amp; Iron)</label>
+            <select id="wiz-diet" class="select">
+              <option value="vegetarian" ${mh.diet === 'vegetarian' ? 'selected' : ''}>Vegetarian / Lacto-Vegetarian</option>
+              <option value="eggetarian" ${mh.diet === 'eggetarian' ? 'selected' : ''}>Eggetarian</option>
+              <option value="non_veg" ${mh.diet === 'non_veg' ? 'selected' : ''}>Mixed / Non-Vegetarian</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="wiz-tobacco">Tobacco / Betel Nut (Paan/Supari) Exposure</label>
+            <select id="wiz-tobacco" class="select">
+              <option value="no" ${!mh.tobaccoBetel ? 'selected' : ''}>None</option>
+              <option value="yes" ${mh.tobaccoBetel ? 'selected' : ''}>Yes (Current or Past — adds Oral Check)</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;padding-top:8px;">
+          <button type="button" class="btn btn-outline" data-action="wiz-cancel">← Back</button>
+          <button type="button" class="btn btn-primary" data-action="wiz-next-1">Next: Gynaec &amp; Life Stage →</button>
+        </div>
+      </div>
+    `;
+  } else if (step === 2) {
+    const isPostMenoPhase = ['menopause', 'post_menopause', 'senior'].includes(wizard.phase);
+    const obsSet = new Set(mh.obstetricHistory || []);
+
+    stepContent = `
+      <div class="stack" style="gap:16px;">
+        <div>
+          <h1 class="h1">2. Life Stage, Cycle &amp; Obstetric History</h1>
+          <p class="body-sm" style="margin-top:4px;">Reproductive milestones strongly shape bone, thyroid, heart, and uterine risk decades later.</p>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Current Phase of Life (Suggested for age ${escapeHtml(wizard.age)})</label>
+          <div class="phase-grid">
+            ${LIFE_PHASES.map(
+              (lp) => `
+                <button type="button" class="choice-tile ${wizard.phase === lp.id ? 'selected' : ''}" data-action="wiz-pick-phase" data-phase="${lp.id}">
+                  <div style="font-size:1.3rem;">${lp.icon}</div>
+                  <div style="font-size:0.83rem;font-weight:800;margin-top:4px;color:var(--text-main);">${escapeHtml(lp.label)}</div>
+                  <div class="body-xs" style="margin-top:2px;">${escapeHtml(lp.ageHint)}</div>
+                </button>
+              `
+            ).join('')}
+          </div>
+        </div>
+
+        ${
+          isPostMenoPhase
+            ? `
+          <div class="field-group">
+            <label class="field-label" for="wiz-pmb">Any vaginal spotting or bleeding 12+ months after periods stopped?</label>
+            <select id="wiz-pmb" class="select">
+              <option value="no" ${mh.pmbHistory === 'no' || !mh.pmbHistory ? 'selected' : ''}>No post-menopausal spotting</option>
+              <option value="yes_evaluated" ${mh.pmbHistory === 'yes_evaluated' ? 'selected' : ''}>Yes — evaluated by Gynecologist (keep follow-up active)</option>
+              <option value="yes_unchecked" ${mh.pmbHistory === 'yes_unchecked' ? 'selected' : ''}>Yes — not yet evaluated (high priority check)</option>
+            </select>
+          </div>
+        `
+            : wizard.phase !== 'pregnancy'
+            ? `
+          <div class="field-group">
+            <label class="field-label" for="wiz-cycle">Menstrual Cycle Pattern (Last 6 Months)</label>
+            <select id="wiz-cycle" class="select">
+              <option value="regular" ${mh.menstrualPattern === 'regular' ? 'selected' : ''}>Regular (24–35 days, moderate flow)</option>
+              <option value="irregular_long" ${mh.menstrualPattern === 'irregular_long' ? 'selected' : ''}>Irregular / Delayed (>35 days apart or skipped months)</option>
+              <option value="heavy_clots" ${mh.menstrualPattern === 'heavy_clots' ? 'selected' : ''}>Heavy bleeding, large clots, or >7 days</option>
+              <option value="intermenstrual_spotting" ${mh.menstrualPattern === 'intermenstrual_spotting' ? 'selected' : ''}>Spotting between periods or after intercourse</option>
+            </select>
+          </div>
+        `
+            : ''
+        }
+
+        <div class="field-group">
+          <label class="field-label">Past Pregnancy &amp; Pelvic Surgery History (Select any that apply)</label>
+          <div class="chip-grid" id="wiz-obs-chips">
+            ${[
+              { id: 'gdm', label: 'Past Gestational Diabetes (Pregnancy Sugar)' },
+              { id: 'preeclampsia', label: 'Past Pre-eclampsia / High BP in Pregnancy' },
+              { id: 'multiparity', label: '3 or More Childbirths' },
+              { id: 'hysterectomy', label: 'Prior Hysterectomy (Uterus Removed)' }
+            ]
+              .map(
+                (o) => `
+                <button type="button" class="SelectableChip ${obsSet.has(o.id) ? 'selected' : ''}" data-action="wiz-toggle-obs" data-obs-id="${o.id}">
+                  ${escapeHtml(o.label)}
+                </button>
+              `
+              )
+              .join('')}
+          </div>
+        </div>
+
+        <div class="grid-2 grid-2-responsive">
+          <div class="field-group">
+            <label class="field-label" for="wiz-last-pap">Last Cervical Screen (Pap / HPV)</label>
+            <select id="wiz-last-pap" class="select">
+              <option value="never" ${mh.lastPap === 'never' ? 'selected' : ''}>Never had one / Unsure</option>
+              <option value="within_3y" ${mh.lastPap === 'within_3y' ? 'selected' : ''}>Within the last 3 years</option>
+              <option value="over_3y" ${mh.lastPap === 'over_3y' ? 'selected' : ''}>More than 3–5 years ago</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="wiz-hpv-vax">HPV Vaccine (Cervavac / Gardasil)</label>
+            <select id="wiz-hpv-vax" class="select">
+              <option value="no" ${mh.hpvVaccinated === 'no' ? 'selected' : ''}>Not vaccinated / Unsure</option>
+              <option value="yes" ${mh.hpvVaccinated === 'yes' ? 'selected' : ''}>Completed HPV vaccine doses</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;padding-top:8px;">
+          <button type="button" class="btn btn-outline" data-action="wiz-prev" data-target="1">← Back</button>
+          <button type="button" class="btn btn-primary" data-action="wiz-next-2">Next: Medical &amp; Family History →</button>
+        </div>
+      </div>
+    `;
+  } else if (step === 3) {
+    const selectedSet = new Set(wizard.conditions || []);
+    const famSet = new Set(mh.familyHistory || []);
+
+    stepContent = `
+      <div class="stack" style="gap:16px;">
+        <div>
+          <h1 class="h1">3. Medical Conditions &amp; Family Risk</h1>
+          <p class="body-sm" style="margin-top:4px;">Select any known diagnoses for ${escapeHtml(wizard.name || 'her')}, plus close blood-relative history (mother, sister, father, aunt).</p>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Personal Medical History (Tap all that apply)</label>
+          <div class="chip-grid">
+            ${CONDITIONS_CATALOG.filter((c) => c.id !== 'vegetarian' && c.id !== 'family_cancer')
+              .map(
+                (c) => `
+                <button type="button" class="SelectableChip ${selectedSet.has(c.id) ? 'selected' : ''}" data-action="wiz-toggle-cond" data-cond-id="${c.id}">
+                  ${escapeHtml(c.label)}
+                </button>
+              `
+              )
+              .join('')}
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Close Family History (Mother, Sister, Grandmother, Father)</label>
+          <div class="chip-grid">
+            ${[
+              { id: 'breast_ovarian_ca', label: 'Breast or Ovarian Cancer' },
+              { id: 'uterine_cervical_ca', label: 'Uterine / Endometrial / Colon Cancer' },
+              { id: 'early_heart', label: 'Early Heart Attack / Stroke (<55 yrs)' },
+              { id: 'diabetes', label: 'Type 2 Diabetes in Parents/Siblings' },
+              { id: 'osteoporosis_fracture', label: 'Hip or Spine Fracture in Elder Parent' }
+            ]
+              .map(
+                (f) => `
+                <button type="button" class="SelectableChip ${famSet.has(f.id) ? 'selected' : ''}" data-action="wiz-toggle-fam" data-fam-id="${f.id}">
+                  ${escapeHtml(f.label)}
+                </button>
+              `
+              )
+              .join('')}
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;padding-top:8px;">
+          <button type="button" class="btn btn-outline" data-action="wiz-prev" data-target="2">← Back</button>
+          <button type="button" class="btn btn-primary" data-action="wiz-next-3">Next: Current Medications →</button>
+        </div>
+      </div>
+    `;
+  } else {
+    const medSet = new Set(wizard.medications || []);
+    stepContent = `
+      <form id="wiz-finish-form" class="stack" style="gap:16px;">
+        <div>
+          <h1 class="h1">4. Current Medications &amp; Save Option</h1>
+          <p class="body-sm" style="margin-top:4px;">
+            Certain regular medicines (like Metformin, Thyronorm, BP meds, or PPIs) require specific vitamin, kidney, or liver checks. You can also scan full prescriptions on the next screen!
+          </p>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Regular Medicines or Supplements Taken Currently (Optional)</label>
+          <div class="chip-grid">
+            ${MEDICATION_CLASSES.map(
+              (m) => `
+                <button type="button" class="SelectableChip ${medSet.has(m.id) ? 'selected' : ''}" data-action="wiz-toggle-med" data-med-id="${m.id}">
+                  💊 ${escapeHtml(m.label)}
+                </button>
+              `
+            ).join('')}
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="wiz-rx-paste">Or Paste Medicine Names from a Prescription (Optional)</label>
+          <input type="text" id="wiz-rx-paste" class="input" placeholder="e.g. Tab Thyronorm 50mcg, Glycomet GP1, Shelcal 500" value="${escapeHtml(wizard.rxPaste || '')}" />
         </div>
 
         <div style="background:var(--bg-canvas);padding:14px;border-radius:14px;border:1px solid var(--border-soft);">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
             <div>
               <div style="font-size:0.82rem;font-weight:750;">Optional: Claim a 3-Word Sakhi Key</div>
-              <div class="body-xs">Easy 3-word code to remember &amp; lock your plan (or leave blank to stay login-free).</div>
+              <div class="body-xs">Easy 3-word passphrase to lock &amp; switch plans (or leave blank to stay login-free).</div>
             </div>
             <button type="button" class="btn btn-secondary btn-sm" data-action="wiz-roll-key">🎲 Pick 3 Words</button>
           </div>
-          <input type="text" id="wiz-sakhi-key" class="input" style="margin-top:8px;" placeholder="Leave blank for login-free, or e.g. tulsi-pearl-sunrise" value="${escapeHtml(wizard.threeWordCode || '')}" />
+          <input type="text" id="wiz-sakhi-key" class="input notranslate" translate="no" style="margin-top:8px;" placeholder="Leave blank for login-free, or e.g. tulsi-pearl-sunrise" value="${escapeHtml(wizard.threeWordCode || '')}" />
         </div>
 
         <div style="display:flex;justify-content:space-between;align-items:center;padding-top:6px;">
-          <button type="button" class="btn btn-outline" data-action="wiz-prev" data-target="2">← Back</button>
-          <button type="submit" class="btn btn-primary btn-lg">Generate Health Dashboard →</button>
+          <button type="button" class="btn btn-outline" data-action="wiz-prev" data-target="3">← Back</button>
+          <button type="submit" class="btn btn-primary btn-lg">Generate Tailored Dashboard →</button>
         </div>
       </form>
     `;
@@ -277,7 +442,7 @@ export function renderOnboardingWizardView(wizard) {
   return `
     <div class="wizard-wrap">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <span class="eyebrow">Step ${step} of 3 • Personalised Setup</span>
+        <span class="eyebrow">Step ${step} of ${totalSteps} • Clinical Profile Intake</span>
         <span class="body-xs">${pct}%</span>
       </div>
       <div class="progress-track" style="margin-bottom:18px;">

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'swasthsakhi-pwa-v8';
+const CACHE_NAME = 'swasthsakhi-pwa-v9';
 const ASSETS = [
   './',
   './index.html',
@@ -10,11 +10,16 @@ const ASSETS = [
   './js/clinicalData.js',
   './js/statsData.js',
   './js/analyzerEngine.js',
+  './js/testCatalogSearch.js',
+  './js/medicationsEngine.js',
+  './js/docStore.js',
+  './js/sakhiAi.js',
   './js/i18n.js',
   './js/vault.js',
   './js/viewsLandingOnboarding.js',
   './js/viewsPlan.js',
-  './js/viewsAnalyzerStats.js'
+  './js/viewsAnalyzerStats.js',
+  './js/viewsDocsAndAi.js'
 ];
 
 self.addEventListener('install', (event) => {

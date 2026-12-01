@@ -1351,8 +1351,8 @@ body > .skiptranslate,
   background: #ffffff;
   border-top: 1px solid var(--border-soft);
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
   z-index: 45;
   box-shadow: 0 -4px 16px rgba(31, 21, 24, 0.06);
 }

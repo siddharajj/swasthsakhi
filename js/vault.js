@@ -50,6 +50,30 @@ export function createDemoProfiles() {
       weightKg: 64,
       phase: 'post_menopause',
       conditions: ['endometrial_pmb', 'bone_joint', 'vegetarian'],
+      medications: ['med_thyroid', 'med_calcium_vitd'],
+      customMedNotes: ['Tab Thyronorm 50mcg OD', 'Tab Shelcal 500'],
+      medicalHistory: {
+        diet: 'vegetarian',
+        pmbHistory: 'yes_evaluated',
+        obstetricHistory: ['multiparity'],
+        familyHistory: ['diabetes', 'osteoporosis_fracture'],
+        lastPap: 'over_3y',
+        hpvVaccinated: 'no'
+      },
+      customTests: [
+        {
+          id: 'ext_endometrial_biopsy',
+          name: 'Follow-Up TVS Endometrial Thickness Review',
+          accessTier: 'diagnostic_center',
+          category: 'imaging',
+          freqId: '6m',
+          frequencyLabel: 'Every 6 Months (Twice a Year)',
+          nextDueDate: '2027-04-04',
+          inrRange: '₹1,000 – ₹2,200',
+          whereInIndia: 'Gynecologist OPD + NABL Ultrasound Center.',
+          whyItMatters: 'Doctor-advised 6-month surveillance after benign endometrial thickening.'
+        }
+      ],
       completedTests: {
         cbc_ferritin: '2026-09-12',
         pelvic_tvs_usg: '2026-10-04',
@@ -83,6 +107,30 @@ export function createDemoProfiles() {
       weightKg: 61,
       phase: 'pre_menopausal',
       conditions: ['pcos', 'thyroid'],
+      medications: ['med_metformin', 'med_thyroid'],
+      customMedNotes: ['Tab Glycomet SR 500', 'Tab Eltroxin 25mcg'],
+      medicalHistory: {
+        diet: 'eggetarian',
+        menstrualPattern: 'irregular_long',
+        obstetricHistory: [],
+        familyHistory: ['diabetes'],
+        lastPap: 'never',
+        hpvVaccinated: 'yes'
+      },
+      customTests: [
+        {
+          id: 'ext_amh',
+          name: 'Anti-Müllerian Hormone (AMH)',
+          accessTier: 'direct_home',
+          category: 'blood',
+          freqId: '12m',
+          frequencyLabel: 'Yearly (Every 12 Months)',
+          nextDueDate: '2027-02-15',
+          inrRange: '₹1,400 – ₹2,200',
+          whereInIndia: 'Direct home sample collection or NABL lab.',
+          whyItMatters: 'Ordered by Gynecologist alongside PCOS reproductive baseline.'
+        }
+      ],
       completedTests: {
         tsh_screen: '2026-08-18',
         cbc_ferritin: '2026-08-18'

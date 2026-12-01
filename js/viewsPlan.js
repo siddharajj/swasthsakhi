@@ -53,11 +53,11 @@ export function renderCareDashboardView(profile, uiState) {
   const testRowsHtml = displayedTests
     .map((t) => {
       const isDone = Boolean(profile.completedTests && profile.completedTests[t.id]);
-      const tier = ACCESS_TIERS_META[t.accessTier];
+      const tier = ACCESS_TIERS_META[t.accessTier] || ACCESS_TIERS_META.diagnostic_center;
       return `
         <div class="clean-test-row">
           <div class="clean-test-left">
-            <button type="button" class="check-circle ${isDone ? 'checked' : ''}" data-action="toggle-test-done" data-test-id="${t.id}" aria-label="Toggle ${escapeHtml(t.name)}">
+            <button type="button" class="check-circle ${isDone ? 'checked' : ''}" data-action="toggle-test-done" data-test-id="${escapeHtml(t.id)}" aria-label="Toggle ${escapeHtml(t.name)}">
               ${isDone ? '✓' : ''}
             </button>
             <div class="clean-test-info">
@@ -65,6 +65,8 @@ export function renderCareDashboardView(profile, uiState) {
                 ${escapeHtml(t.name)}
               </div>
               <div class="clean-test-meta">
+                ${t.isDoctorCustom ? `<span class="badge badge-clinic">👩‍⚕️ Doctor Ordered</span>` : ''}
+                ${t.nextDueDate ? `<span class="badge badge-rx">📅 Next Due: ${escapeHtml(t.nextDueDate)}</span>` : ''}
                 <span class="badge ${tier.badgeClass}">${tier.shortBadge}</span>
                 <span class="badge badge-rose">${escapeHtml(t.inrRange)}</span>
                 <span class="body-xs">• ${escapeHtml(t.frequency)}</span>
@@ -72,7 +74,7 @@ export function renderCareDashboardView(profile, uiState) {
             </div>
           </div>
           <div class="clean-test-action">
-            <button type="button" class="btn btn-outline btn-sm" data-action="open-test-detail" data-test-id="${t.id}">
+            <button type="button" class="btn btn-outline btn-sm" data-action="open-test-detail" data-test-id="${escapeHtml(t.id)}">
               Details ›
             </button>
           </div>
@@ -185,14 +187,19 @@ export function renderCareDashboardView(profile, uiState) {
       <div class="dashboard-main-grid">
         <!-- Left Bento: Clean Visit-Batched Screening Table -->
         <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
             <div>
               <div class="eyebrow">Personalised Screening Plan</div>
               <h2 class="h2" style="margin-top:1px;">Grouped by Visit Type</h2>
             </div>
-            <button type="button" class="btn btn-secondary btn-sm" data-action="go-tab" data-tab="checklist">
-              📅 12-Month View →
-            </button>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary btn-sm" data-action="open-add-doctor-test">
+                + Add Doctor’s Test
+              </button>
+              <button type="button" class="btn btn-secondary btn-sm" data-action="go-tab" data-tab="checklist">
+                📅 12-Month View →
+              </button>
+            </div>
           </div>
 
           <div class="batch-tabs" role="tablist">
@@ -231,20 +238,48 @@ export function renderCareDashboardView(profile, uiState) {
           </div>
         </div>
 
-        <!-- Right Bento: Concise Clinical Context, Lab Shortcut & Expandable Safety Net -->
+        <!-- Right Bento: Concise Clinical Context, Scanner/AI Shortcuts, Meds & Safety Net -->
         <aside class="stack sticky-side" style="gap:16px;">
-          <!-- Life Stage India Context + Lab Analyser Action -->
+          <!-- Sakhi AI + Report/Prescription Scanner Quick Card -->
           <div class="card card-subtle">
-            <div class="eyebrow">🇮🇳 India Stage Focus</div>
-            <p class="body-sm" style="margin-top:5px;color:var(--text-main);">
-              ${escapeHtml(plan.phase.indiaInsight)}
+            <div class="eyebrow">💬 AI Companion &amp; Document Scanner ($0)</div>
+            <p class="body-sm" style="margin-top:4px;color:var(--text-main);">
+              Scan lab reports or prescriptions (Camera, Photo, PDF), or chat with <strong>Sakhi AI</strong> in your preferred language to enter &amp; understand results.
             </p>
-            <div style="margin-top:12px;padding-top:12px;border-top:1px solid #f2d5dc;display:flex;justify-content:space-between;align-items:center;gap:8px;">
-              <span class="body-xs" style="color:var(--plum-900);font-weight:600;">Have recent blood or scan reports?</span>
-              <button type="button" class="btn btn-primary btn-sm" data-action="go-tab" data-tab="analyzer">
-                Analyse Report →
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;">
+              <button type="button" class="btn btn-primary btn-sm" data-action="open-sakhi-chat">
+                💬 Ask Sakhi AI
+              </button>
+              <button type="button" class="btn btn-outline btn-sm" data-action="go-tab" data-tab="vault_docs">
+                📷 Scan Report / Rx
               </button>
             </div>
+          </div>
+
+          <!-- Medication Tailoring Widget -->
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <div class="eyebrow">💊 Prescription &amp; Meds Focus</div>
+              <button type="button" class="btn btn-outline btn-sm" data-action="open-meds-editor-sheet">
+                ${plan.medicationInsights.length ? 'Edit' : '+ Add Rx'}
+              </button>
+            </div>
+            ${
+              plan.medicationInsights.length
+                ? `<div class="stack" style="gap:8px;margin-top:8px;">
+                     ${plan.medicationInsights
+                       .map(
+                         (m) => `
+                         <div style="padding:9px 11px;border-radius:10px;background:var(--bg-canvas);border:1px solid var(--border-soft);">
+                           <div style="font-size:0.8rem;font-weight:750;color:var(--plum-900);">${escapeHtml(m.label)}</div>
+                           <div class="body-xs" style="margin-top:2px;">${escapeHtml(m.wellnessNote)}</div>
+                         </div>
+                       `
+                       )
+                       .join('')}
+                   </div>`
+                : `<p class="body-xs" style="margin-top:6px;">Add regular medicines (e.g. Thyronorm, Glycomet/Metformin, Telma, Shelcal) or scan a prescription to tailor vitamin &amp; organ checks.</p>`
+            }
           </div>
 
           <!-- Compact Expandable Red Flag Watchlist -->
@@ -258,16 +293,24 @@ export function renderCareDashboardView(profile, uiState) {
           </div>
 
           ${
-            plan.activeConditions.length
+            plan.activeConditions.length || plan.clinicalTailorNotes.length
               ? `
             <div class="card">
-              <div class="eyebrow">Active History Focus</div>
-              <div class="badge-row" style="margin-top:8px;">
-                ${plan.activeConditions.map((c) => `<span class="badge badge-rx">${escapeHtml(c.label)}</span>`).join('')}
-              </div>
-              <p class="body-xs" style="margin-top:8px;">
-                ${escapeHtml(plan.activeConditions[0].careNote)}
-              </p>
+              <div class="eyebrow">Personalised Medical History Signals</div>
+              ${
+                plan.activeConditions.length
+                  ? `<div class="badge-row" style="margin-top:8px;">
+                       ${plan.activeConditions.map((c) => `<span class="badge badge-rx">${escapeHtml(c.label)}</span>`).join('')}
+                     </div>`
+                  : ''
+              }
+              ${
+                plan.clinicalTailorNotes.length
+                  ? `<ul style="margin-top:8px;padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:0.76rem;color:var(--text-secondary);">
+                       ${plan.clinicalTailorNotes.map((n) => `<li>${escapeHtml(n)}</li>`).join('')}
+                     </ul>`
+                  : `<p class="body-xs" style="margin-top:8px;">${escapeHtml(plan.activeConditions[0].careNote)}</p>`
+              }
             </div>
           `
               : ''

@@ -1,6 +1,6 @@
 # 🌸 SwasthSakhi — Women's Preventive Health, Screening Plan & Awareness Hub (India)
 
-A responsive, privacy-first Progressive Web App (PWA) built to close the preventive health and cancer screening gap for women in India — spanning **adolescence (13–19)** through **reproductive years, pregnancy, postpartum, perimenopause, menopause, post-menopause, and senior years (65+)**.
+A responsive, zero-cost ($0), privacy-first Progressive Web App (PWA) built to close the preventive health and cancer screening gap for women in India — spanning **adolescence (13–19)** through **reproductive years, pregnancy, postpartum, perimenopause, menopause, post-menopause, and senior years (65+)**.
 
 🌐 **Live Web App:** https://siddharajj.github.io/swasthsakhi/
 
@@ -11,29 +11,26 @@ A responsive, privacy-first Progressive Web App (PWA) built to close the prevent
 - **57.0%** of women (15–49) and **59.1%** of teenage girls in India live with anemia.
 - Indian women reach natural menopause **4–5 years earlier** (~46.2 years) than Western clinical defaults (51–52 years), requiring earlier bone density (DEXA), cardiometabolic, and endometrial awareness.
 
-## User Journey & Features
+## Key Capabilities
 
-1. **Awareness & Data Story Hook**
-   - Highlights national screening gaps (*NFHS-5, ICMR, FOGSI & Indian Menopause Society*), regional disparities, the **Post-Menopausal Bleeding & Endometrial Thickening** spotlight, *Cervavac* indigenous HPV vaccine & *HPV Self-Sampling* breakthroughs, and **1-tap WhatsApp Share Cards**.
-   - Visitors can explore a **Live Interactive Demo** or build their own personalised plan in 60 seconds.
+1. **Clear Mission & 4-Step Clinical Profile Intake**
+   - Explains *why* preventive screening matters for Indian women & families, *who* it serves (self, mothers, sisters, teens, elders), and *what* to do next.
+   - Captures medically relevant signals across **body metrics (Asian-Indian BMI 23 cutoff), diet, menstrual/post-menopausal spotting history, obstetric milestones (past Gestational Diabetes, Pre-eclampsia, Hysterectomy), family cancer/cardiac/fracture history, and current medications**.
 
-2. **Guided 3-Step Profile Builder & Bento Health Care Dashboard**
-   - Covers **9 life stages** (*Teenage, Pre-Menopausal, Pre-Pregnancy, Pregnancy, Postpartum, Perimenopause, Menopause, Post-Menopause, Senior 65+*) and **10 condition overlays** (*PCOS, Thyroid, Anemia, Fibroids/Endometriosis, Past Post-Menopausal Bleeding/Endometrial Thickening, Diabetes/GDM, Hypertension, Osteopenia/Osteoporosis, Familial Cancer Risk, Vegetarian B12 focus*).
-   - **India Lab & Legal Access Badges**:
-     - `🏠 Home / Walk-In Lab` — Direct NABL pathology lab or home phlebotomy without needing a GP prescription (*Lal PathLabs, Metropolis, Thyrocare, Tata 1mg, Apollo, Redcliffe*).
-     - `🏥 Clinic / Imaging Center` — Mammogram/Sono-mammography, DEXA scan, Pap/HPV DNA test, Pelvic/TVS Ultrasound.
-     - `📋 Doctor Rx Mandatory` — Specialist care & legally regulated scans (including **PC-PNDT Act Form F + ID** requirement for all pregnancy ultrasounds).
-   - **Smart Batching & Yearly Schedule** — Groups annual checks into *1 Morning Fasting Home Draw* + *1 Half-Day Clinic/Imaging Visit* with realistic ₹ INR combo estimates and an expandable **Symptom Safety Net**.
+2. **Bento Health Care Dashboard + Custom Doctor-Ordered Test Scheduler**
+   - Covers **9 life stages** and **10 condition overlays** with real Indian access badges (`🏠 Home / Walk-In NABL Lab — No GP Needed`, `🏥 Clinic / Imaging Center`, `📋 Doctor Rx Mandatory / PC-PNDT Form F`).
+   - **Typo-Tolerant Diagnostic Search & Custom Test Adder**: Search 50+ standardized tests & 120+ Indian aliases/misspellings (or add any custom doctor-prescribed test) with **Recommended Frequency** and **Next Test Due Date** tracking.
 
-3. **Non-Medical Test Result Literacy Analyser**
-   - Strictly educational, non-diagnostic interpretation across **11 blood & imaging markers** (*Hemoglobin, Serum Ferritin, TSH, HbA1c, Fasting Glucose, Fasting Insulin + HOMA-IR, Vitamin D, Vitamin B12, LDL Cholesterol, TVS Endometrial Thickness in mm, and DEXA T-score*).
-   - Includes a **Quick Paste Parser** for standard Indian pathology report text and generates a printable/shareable **Doctor Visit Prep Card**.
+3. **Zero-Retention Report & Prescription Scanner (`$0`)**
+   - Snap a camera photo, select an image, or read a PDF lab report or doctor prescription.
+   - **Strict Zero-Document-Storage Privacy**: Uploaded PDFs and photos are **never saved or stored** anywhere — SwasthSakhi extracts only the needed test numbers or active medication names in transient memory and immediately deletes the document.
+   - Recognizes common Indian prescription medicines (*Thyronorm/Eltroxin, Glycomet/Metformin, Telma/Amlokind, Atorva/Rosuvas, Pan-40/Omez, Shelcal, Orofer*, etc.) to tailor nutrient and organ monitoring checks.
 
-4. **Inclusive Access, Privacy & All 22 Indian Languages**
-   - **100% Client-Side Privacy**: Profiles and test values remain locally in the user's browser (`localStorage`) with optional `.json` backup/restore.
-   - **Login-Free or 3-Word Sakhi Key**: Works without accounts/passwords, with an optional memorable 3-word key (`tulsi-pearl-sunrise`), Family Circle multi-profile switching, `A+` elder-friendly text scaling, and support across **all 22 scheduled Indian languages**.
+4. **Conversational Multilingual Sakhi AI (`$0` Free Tier Only)**
+   - Converses in the user's preferred language across **22 scheduled Indian languages** to collect test results step-by-step, explain lab markers in plain non-medical words, and prepare polite **Questions for Your Doctor**.
+   - Runs at **$0 cost** out of the box via a built-in local companion & browser OCR, with optional 1-click connection to **Google Gemini API Free Tier** (`gemini-3.5-flash-lite` / `gemini-4-hydrogen` with `store: false`).
 
 ---
 
 ## Disclaimer
-SwasthSakhi is an educational preventive health organizer and report-literacy companion. It does **not** provide medical diagnosis, prescribe medications, or replace consultation with a qualified Gynecologist or Physician.
+SwasthSakhi and Sakhi AI are educational preventive health organizers and report-literacy companions. They do **not** provide medical diagnosis, prescribe or modify medications, or replace consultation with a qualified Gynecologist or Physician.

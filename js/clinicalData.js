@@ -2,6 +2,8 @@
 // Grounded in FOGSI, ICMR, NP-NCD (MoHFW), Indian Menopause Society (IMS) & WHO educational frameworks.
 // Strictly non-medical educational health literacy — not a substitute for clinical diagnosis.
 
+import { getMedicationInsightsForProfile } from './medicationsEngine.js';
+
 export const LIFE_PHASES = [
   {
     id: 'teen',
@@ -861,20 +863,140 @@ export function buildPersonalizedPlan(profile) {
 
   for (const cond of activeConditions) {
     for (const tid of cond.addedTests) {
-      // Avoid non-pregnancy DEXA/mammogram during active pregnancy
       if (profile.phase === 'pregnancy' && (tid === 'dexa_bone' || tid === 'mammogram_breast')) continue;
       testIds.add(tid);
     }
   }
 
-  const tests = Array.from(testIds)
+  // Overlay Deeper Medical Questionnaire Signals (Menstrual, Obstetric, Family, Diet, Screening History)
+  const mh = profile.medicalHistory || {};
+  const clinicalTailorNotes = [];
+
+  if (mh.diet === 'vegetarian') {
+    testIds.add('vit_b12');
+    testIds.add('cbc_ferritin');
+  }
+  if (mh.menstrualPattern === 'heavy_clots' || mh.menstrualPattern === 'intermenstrual_spotting') {
+    testIds.add('cbc_ferritin');
+    testIds.add('tsh_screen');
+    if (profile.phase !== 'pregnancy') testIds.add('pelvic_tvs_usg');
+    clinicalTailorNotes.push('Heavy or between-period bleeding added Serum Ferritin, Thyroid & Pelvic Ultrasound checks.');
+  } else if (mh.menstrualPattern === 'irregular_long') {
+    testIds.add('tsh_screen');
+    testIds.add('hba1c_fbs');
+    testIds.add('fasting_insulin');
+    clinicalTailorNotes.push('Irregular (>35-day) cycles added Thyroid, HbA1c & Fasting Insulin checks.');
+  }
+
+  if (mh.pmbHistory === 'yes_unchecked' || mh.pmbHistory === 'yes_evaluated') {
+    if (profile.phase !== 'pregnancy') {
+      testIds.add('pelvic_tvs_usg');
+      testIds.add('gynec_endometrial_review');
+    }
+    clinicalTailorNotes.push('Post-menopausal spotting history prioritized Gynecologist & TVS Endometrial Thickness surveillance.');
+  }
+
+  const obs = mh.obstetricHistory || [];
+  if (obs.includes('gdm')) {
+    testIds.add('hba1c_fbs');
+    testIds.add('lipid_profile');
+    clinicalTailorNotes.push('Past Gestational Diabetes (GDM) carries ~50% future Type 2 Diabetes risk — annual HbA1c prioritized.');
+  }
+  if (obs.includes('preeclampsia')) {
+    testIds.add('bp_cardiac');
+    testIds.add('urine_microalbumin');
+    testIds.add('lipid_profile');
+    clinicalTailorNotes.push('Past pregnancy high BP (Pre-eclampsia) doubles long-term vascular risk — BP, ECG & Kidney uACR added.');
+  }
+  if (obs.includes('multiparity') && age >= 42 && profile.phase !== 'pregnancy') {
+    testIds.add('dexa_bone');
+    testIds.add('calcium_phos_pth');
+  }
+  if (obs.includes('hysterectomy')) {
+    clinicalTailorNotes.push('Prior hysterectomy noted: confirm with your Gynecologist whether your cervix was retained (determines ongoing Pap/HPV need).');
+  }
+
+  const fam = mh.familyHistory || [];
+  if (fam.includes('breast_ovarian_ca') || fam.includes('uterine_cervical_ca')) {
+    if (profile.phase !== 'pregnancy' && age >= 30) testIds.add('mammogram_breast');
+    if (profile.phase !== 'pregnancy') testIds.add('pelvic_tvs_usg');
+    testIds.add('genetic_risk_consult');
+    clinicalTailorNotes.push('Family cancer history unlocked earlier imaging & genetic risk counseling discussion.');
+  }
+  if (fam.includes('early_heart')) {
+    testIds.add('lipid_profile');
+    testIds.add('bp_cardiac');
+    testIds.add('hba1c_fbs');
+  }
+  if (fam.includes('osteoporosis_fracture') && age >= 42 && profile.phase !== 'pregnancy') {
+    testIds.add('dexa_bone');
+  }
+
+  if (mh.hpvVaccinated === 'no' && age <= 26 && profile.phase !== 'pregnancy') {
+    testIds.add('hpv_vaccine');
+  }
+  if (mh.lastPap === 'never' && age >= 25 && age <= 65 && profile.phase !== 'pregnancy') {
+    testIds.add('cervical_screen');
+    clinicalTailorNotes.push('No prior cervical screen recorded — Pap smear / HPV DNA check highlighted.');
+  }
+  if (mh.tobaccoBetel) {
+    testIds.add('eye_dental');
+    clinicalTailorNotes.push('Tobacco/betel exposure noted — annual Oral Cavity & Cardiovascular checks emphasized.');
+  }
+
+  // Overlay Medication-Triggered Monitoring
+  const medicationInsights = getMedicationInsightsForProfile(profile);
+  for (const med of medicationInsights) {
+    for (const tid of med.addedTests) {
+      if (profile.phase === 'pregnancy' && (tid === 'dexa_bone' || tid === 'mammogram_breast')) continue;
+      if (tid === 'dexa_bone' && age < 42) continue;
+      testIds.add(tid);
+    }
+  }
+
+  const standardTests = Array.from(testIds)
     .map((id) => TESTS_MASTER[id])
     .filter(Boolean);
+
+  // Merge Doctor-Ordered Custom Tests (with user-specified frequency & next due date!)
+  const customTests = (profile.customTests || []).map((ct) => ({
+    id: ct.id,
+    name: ct.name,
+    category: ct.category || 'blood',
+    accessTier: ct.accessTier || 'diagnostic_center',
+    batchGroup:
+      ct.accessTier === 'direct_home'
+        ? 'morning_fasting_home'
+        : ct.accessTier === 'rx_mandatory'
+        ? 'specialist_obgyn'
+        : 'imaging_clinic_visit',
+    frequency: ct.frequencyLabel || 'As advised by doctor',
+    nextDueDate: ct.nextDueDate || null,
+    timelineSlot: ct.nextDueDate ? `Doctor Scheduled • Due ${ct.nextDueDate}` : 'Doctor Prescribed Check',
+    inrRange: ct.inrRange || 'Varies by lab',
+    whereInIndia: ct.whereInIndia || 'NABL pathology lab or diagnostic center as advised on your doctor’s prescription.',
+    whyItMatters: ct.whyItMatters || 'Added from your doctor’s personal recommendation.',
+    prepNote: ct.prepNote || 'Follow preparation instructions noted on your doctor’s prescription.',
+    isDoctorCustom: true
+  }));
+
+  // Deduplicate if user added a test whose id matches a standard test (prefer custom due date metadata!)
+  const customMap = new Map(customTests.map((ct) => [ct.id, ct]));
+  const mergedTests = standardTests.map((st) =>
+    customMap.has(st.id)
+      ? { ...st, nextDueDate: customMap.get(st.id).nextDueDate, frequency: customMap.get(st.id).frequency, isDoctorCustom: true }
+      : st
+  );
+  for (const ct of customTests) {
+    if (!standardTests.some((st) => st.id === ct.id)) {
+      mergedTests.unshift(ct);
+    }
+  }
 
   // Estimate combined annual out-of-pocket range in INR (smart combo adjusted)
   let rawLow = 0;
   let rawHigh = 0;
-  for (const t of tests) {
+  for (const t of mergedTests) {
     const nums = (t.inrRange.match(/[\d,]+/g) || []).map((s) => Number(s.replace(/,/g, '')));
     if (nums.length >= 2) {
       rawLow += nums[0];
@@ -884,7 +1006,6 @@ export function buildPersonalizedPlan(profile) {
       rawHigh += nums[0];
     }
   }
-  // Bundling blood tests in India typically saves ~35% vs individual MRP
   const bundledLow = Math.round((rawLow * 0.72) / 100) * 100;
   const bundledHigh = Math.round((rawHigh * 0.78) / 100) * 100;
 
@@ -902,11 +1023,13 @@ export function buildPersonalizedPlan(profile) {
         ? 'Asian-Indian Overweight Alert (23.0–24.9)'
         : 'Asian-Indian Elevated Metabolic Risk (≥25.0)',
     activeConditions,
-    tests,
+    medicationInsights,
+    clinicalTailorNotes,
+    tests: mergedTests,
     batches: {
-      morning_fasting_home: tests.filter((t) => t.batchGroup === 'morning_fasting_home'),
-      imaging_clinic_visit: tests.filter((t) => t.batchGroup === 'imaging_clinic_visit'),
-      specialist_obgyn: tests.filter((t) => t.batchGroup === 'specialist_obgyn')
+      morning_fasting_home: mergedTests.filter((t) => t.batchGroup === 'morning_fasting_home'),
+      imaging_clinic_visit: mergedTests.filter((t) => t.batchGroup === 'imaging_clinic_visit'),
+      specialist_obgyn: mergedTests.filter((t) => t.batchGroup === 'specialist_obgyn')
     },
     redFlags: phaseObj.redFlags,
     estimatedBundledInr: `₹${bundledLow.toLocaleString('en-IN')} – ₹${bundledHigh.toLocaleString('en-IN')}`

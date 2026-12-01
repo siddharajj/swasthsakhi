@@ -1,4 +1,4 @@
-// SwasthSakhi — Main User Journey, Scanner Vault, Custom Test Scheduler & Sakhi AI Controller
+// Swasth Sakhi: Main User Journey, Scanner Vault, Custom Test Scheduler & Sakhi AI Controller
 import {
   LIFE_PHASES,
   TESTS_MASTER,
@@ -284,10 +284,7 @@ function renderChrome() {
           <div class="brand-logo" aria-hidden="true">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3c-3 4-7 6.5-7 11a7 7 0 0 0 14 0c0-4.5-4-7-7-11z"/></svg>
           </div>
-          <div>
-            <span class="brand-title notranslate" translate="no">SwasthSakhi</span>
-            <span class="brand-tag">${escapeHtml(tUI(lang, 'appTagline'))}</span>
-          </div>
+          <span class="brand-title notranslate" translate="no">Swasth Sakhi</span>
         </button>
 
         <div class="header-actions">
@@ -325,10 +322,7 @@ function renderChrome() {
           <div class="brand-logo" aria-hidden="true">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3c-3 4-7 6.5-7 11a7 7 0 0 0 14 0c0-4.5-4-7-7-11z"/></svg>
           </div>
-          <div>
-            <span class="brand-title notranslate" translate="no">SwasthSakhi</span>
-            <span class="brand-tag">${state.vault.isDemo ? 'Demo Workspace' : 'Personal Health Plan'}</span>
-          </div>
+          <span class="brand-title notranslate" translate="no">Swasth Sakhi</span>
         </button>
 
         <nav class="desktop-nav" aria-label="Workspace Views">
@@ -444,7 +438,7 @@ function openLanguageSheet() {
         <button type="button" class="btn btn-outline btn-sm" data-action="close-sheet">✕</button>
       </div>
       <p class="body-xs" style="margin-bottom:12px;">
-        Select your preferred script below — each option always keeps its own script and English name so you can switch back anytime.
+        Select your preferred script below, each option always keeps its own script and English name so you can switch back anytime.
       </p>
       <div class="grid-2 grid-2-responsive" style="gap:8px;">
         ${INDIAN_LANGUAGES.map(
@@ -527,7 +521,7 @@ function openDoctorPrepSheet() {
   const pending = plan.tests.filter((t) => !(profile.completedTests && profile.completedTests[t.id]));
 
   const summaryText = [
-    `🌸 SwasthSakhi Clinic Visit Summary — ${profile.name} (Age ${profile.age}, ${plan.phase.label})`,
+    `🌸 Swasth Sakhi Clinic Visit Summary, ${profile.name} (Age ${profile.age}, ${plan.phase.label})`,
     plan.activeConditions.length
       ? `History: ${plan.activeConditions.map((c) => c.label).join(', ')}`
       : 'History: Routine preventive screening',
@@ -572,10 +566,10 @@ function openDisclaimerSheet() {
         <button type="button" class="btn btn-outline btn-sm" data-action="close-sheet">✕</button>
       </div>
       <p class="body-sm">
-        <strong>Not Medical Advice:</strong> SwasthSakhi and Sakhi AI are educational preventive health organizers and report-literacy tools informed by FOGSI, ICMR, NP-NCD, WHO, and Indian Menopause Society guidelines. They do <strong>not</strong> diagnose conditions, prescribe or alter medication dosages, or replace a qualified Gynecologist or Physician.
+        <strong>Not Medical Advice:</strong> Swasth Sakhi and Sakhi AI are educational preventive health organizers and report-literacy tools informed by FOGSI, ICMR, NP-NCD, WHO, and Indian Menopause Society guidelines. They do <strong>not</strong> diagnose conditions, prescribe or alter medication dosages, or replace a qualified Gynecologist or Physician.
       </p>
       <p class="body-sm">
-        <strong>Strict Zero-Document-Storage Privacy &amp; $0 Cost:</strong> Uploaded PDFs, photos, and camera scans are <strong>never saved or stored anywhere</strong> — we extract only the test numbers or medicine names in temporary memory and immediately delete the document. Optional Gemini Free-Tier calls use <code>store: false</code>.
+        <strong>Strict Zero-Document-Storage Privacy &amp; $0 Cost:</strong> Uploaded PDFs, photos, and camera scans are <strong>never saved or stored anywhere</strong>, we extract only the test numbers or medicine names in temporary memory and immediately delete the document. Optional Gemini Free-Tier calls use <code>store: false</code>.
       </p>
     </div>
   `);
@@ -1031,7 +1025,7 @@ document.addEventListener('click', async (e) => {
         `Est. Bundled India Cost: ${plan.estimatedBundledInr}\n\n` +
         (homeList ? `🏠 *Morning Home Blood Draw (No GP Needed):*\n${homeList}\n\n` : '') +
         (clinicList ? `🏥 *Clinic & Imaging Checks:*\n${clinicList}\n\n` : '') +
-        `Created privately on *SwasthSakhi*.`;
+        `Created privately on *Swasth Sakhi*.`;
       shareOrCopyText(msg, 'Care plan copied!');
       break;
     }
@@ -1044,7 +1038,7 @@ document.addEventListener('click', async (e) => {
       const ta = document.getElementById('paste-lab-textarea');
       if (ta) {
         ta.value =
-          'Dr Lal PathLabs Summary — Hemoglobin: 10.9 g/dL | Serum Ferritin: 12 ng/mL | TSH: 5.3 uIU/mL | HbA1c: 5.9 % | Fasting Glucose: 104 mg/dL | Vitamin D: 14 ng/mL | Vitamin B12: 182 pg/mL | LDL Cholesterol: 142 mg/dL | TVS USG Endometrial Thickness: 5.8 mm | DEXA T-Score: -1.9';
+          'Dr Lal PathLabs Summary, Hemoglobin: 10.9 g/dL | Serum Ferritin: 12 ng/mL | TSH: 5.3 uIU/mL | HbA1c: 5.9 % | Fasting Glucose: 104 mg/dL | Vitamin D: 14 ng/mL | Vitamin B12: 182 pg/mL | LDL Cholesterol: 142 mg/dL | TVS USG Endometrial Thickness: 5.8 mm | DEXA T-Score: -1.9';
       }
       break;
     }
@@ -1053,7 +1047,7 @@ document.addEventListener('click', async (e) => {
       const parsed = parseLabReportText(ta ? ta.value : '');
       const count = Object.keys(parsed).length;
       if (!count) {
-        showToast('No lab numbers detected — click "Try Demo Paste" to see format');
+        showToast('No lab numbers detected, click "Try Demo Paste" to see format');
         break;
       }
       state.draftLabValues = { ...(state.draftLabValues || {}), ...parsed };
@@ -1267,11 +1261,11 @@ document.addEventListener('change', async (e) => {
           showToast(`✨ Extracted ${extractedCount} markers & deleted file!`);
         } else {
           state.lastScanBanner = `${scanOut.summary} ("${fileNameLabel}" deleted immediately.)`;
-          showToast('🗑️ File discarded — no standard markers detected');
+          showToast('🗑️ File discarded. No standard markers detected');
         }
       }
     } catch (_) {
-      showToast('Could not read file — uploaded document discarded');
+      showToast('Could not read file, uploaded document discarded');
     } finally {
       // Strictly wipe file input and all in-memory byte references immediately
       rawDataUrl = null;
@@ -1460,7 +1454,7 @@ document.addEventListener('submit', async (e) => {
       renderAll(true);
       showToast('Welcome back!');
     } else {
-      showToast('No matching saved plan on this device — try Restore File or Build Plan');
+      showToast('No matching saved plan on this device. Try Restore File or Build Plan');
     }
   } else if (e.target.id === 'profile-editor-form') {
     e.preventDefault();

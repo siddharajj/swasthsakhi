@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#7A163E" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="SwasthSakhi" />
-  <title>SwasthSakhi • Women's Preventive Health &amp; Screening Plan (India)</title>
-  <meta name="description" content="Closing India's women's health screening gap — personalised life-stage screening dashboard, lab access guide, and non-medical report literacy analyser." />
+  <meta name="apple-mobile-web-app-title" content="Swasth Sakhi" />
+  <title>Swasth Sakhi • Women's Preventive Health &amp; Screening Plan (India)</title>
+  <meta name="description" content="Personalised life-stage health screening plan, India lab guide, and non-medical report literacy companion for women." />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" href="./icon.svg" />
@@ -48,11 +48,11 @@
     <!-- Main Responsive Workspace -->
     <main class="container app-viewport" id="app-viewport" tabindex="-1"></main>
 
-    <!-- Clean Footer -->
+    <!-- Clean Footer (Houses the India Women's Preventive Health tagline) -->
     <footer class="site-footer">
       <div class="container footer-inner">
-        <div><strong>SwasthSakhi</strong> — Personalised Women’s Preventive Health &amp; Screening Companion for India. 100% private on your device.</div>
-        <div>Educational health literacy informed by FOGSI, ICMR, NP-NCD &amp; IMS frameworks — consult a qualified Gynecologist or Physician for medical advice.</div>
+        <div><strong>Swasth Sakhi</strong> • India Women’s Preventive Health &amp; Care Plan. 100% private on your device.</div>
+        <div>For health education and awareness, informed by FOGSI, ICMR, NP-NCD &amp; IMS guidelines. Always consult a qualified Gynecologist or Physician for medical advice.</div>
       </div>
     </footer>
 
@@ -70,7 +70,7 @@
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
       });
     }
   </script>

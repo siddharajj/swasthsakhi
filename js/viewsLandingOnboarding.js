@@ -1,4 +1,4 @@
-// SwasthSakhi — Strengthened First-Page Story + Medically Relevant 4-Step Clinical Intake Wizard
+// Swasth Sakhi: First-Page Story + 4-Step Clinical Profile Questionnaire
 import { LIFE_PHASES, CONDITIONS_CATALOG } from './clinicalData.js';
 import { MEDICATION_CLASSES } from './medicationsEngine.js';
 import { HERO_STATS, SCREENING_GAP_BARS } from './statsData.js';
@@ -21,72 +21,71 @@ export function renderLandingPageView() {
 
   return `
     <div class="stack" style="gap:28px;">
-      <!-- HERO SECTION: Stronger Mission Hook + Illustration + Clear Action Path -->
+      <!-- HERO SECTION -->
       <section class="landing-hero">
         <div>
-          <span class="badge badge-rose">🇮🇳 Closing India’s Preventive Women’s Health Gap</span>
           <h1 class="hero-headline">
             98% of women in India have never had a routine cervical screen. Don’t wait for a scare to start.
           </h1>
           <p class="hero-lead">
-            In most Indian homes, mothers, wives, and daughters put the entire household’s health ahead of their own—until silent anemia, thyroid shifts, osteoporosis, or unexpected post-menopausal bleeding forces an emergency hospital visit.
+            In most Indian homes, mothers, wives, and daughters put everyone else's health first. Silent anemia, thyroid changes, bone loss, or unexpected post-menopausal bleeding often get checked only when they become urgent.
           </p>
-          <p class="body-sm" style="margin-top:8px;font-weight:650;color:var(--plum-900);">
-            SwasthSakhi turns fragmented Indian lab tests, prescriptions, and life-stage screenings into one private, personalised care plan—for yourself or the women you love.
+          <p class="body-sm" style="margin-top:10px;font-weight:650;color:var(--plum-900);">
+            Swasth Sakhi brings scattered lab tests, prescriptions, and age-wise checkups into one clear, private care plan for yourself or the women in your family.
           </p>
           <div class="hero-cta-row">
             <button type="button" class="btn btn-primary btn-lg" data-action="start-onboarding">
-              Start 2-Minute Health Profile →
+              Start Health Profile →
             </button>
             <button type="button" class="btn btn-secondary btn-lg" data-action="enter-demo-mode">
-              Explore Live Demo (Maa &amp; Ananya)
+              Try Live Demo (Maa &amp; Ananya)
             </button>
           </div>
           <div class="body-xs" style="margin-top:14px;">
-            ✓ 100% Free ($0) &amp; Login-Free &nbsp;•&nbsp; ✓ Scans Lab Reports &amp; Prescriptions &nbsp;•&nbsp; ✓ 22 Indian Languages
+            ✓ Free ($0) &amp; no login required &nbsp;•&nbsp; ✓ Reads lab reports &amp; prescriptions &nbsp;•&nbsp; ✓ 22 Indian languages
           </div>
         </div>
 
         <div class="hero-image-card">
           <img src="./assets/hero-women.jpg" alt="Three generations of Indian women smiling together" />
           <div class="hero-image-caption">
-            <span>Personalised from Adolescence (13+) to Senior Years (65+)</span>
+            <span>Personalised from Teenage (13+) to Senior Years (65+)</span>
             <span class="badge badge-home">FOGSI &amp; ICMR Aligned</span>
           </div>
         </div>
       </section>
 
-      <!-- CORE MISSION PILLARS: WHY WE BUILT THIS • WHO THIS IS FOR • WHAT TO DO NEXT -->
+      <!-- CORE PILLARS: WHY WE BUILT THIS • WHO THIS IS FOR • WHAT TO DO NEXT -->
       <section class="how-grid">
         <div class="card" style="border-top:4px solid var(--plum-800);">
           <div class="eyebrow">1. Why We Built This</div>
           <h2 class="h2" style="margin-top:4px;">Born From a Real Family Wake-Up Call</h2>
           <p class="body-sm" style="margin-top:8px;">
-            When a mother experiences post-menopausal bleeding or unexplained fatigue, families suddenly realize there was never a clear preventive chart to follow.
+            When a mother goes through post-menopausal bleeding or months of unexplained tiredness, families realise how little preventive guidance women actually receive.
           </p>
           <p class="body-xs" style="margin-top:8px;">
-            Generic Western apps assume menopause at 51–52 and doctor referrals for every blood test. Indian women reach menopause ~5 years earlier (<strong>46.2 yrs</strong>), face <strong>57% anemia</strong>, and can book direct NABL home blood draws—if they know <em>what</em> to check and <em>when</em>.
+            Most Western health apps assume menopause happens at 51 or 52 and expect a GP visit before every blood test. In India, menopause arrives closer to <strong>46.2 years</strong>, <strong>57% of women have anemia</strong>, and many routine blood tests can be booked directly with a pathology lab from home once you know what to ask for.
           </p>
         </div>
 
         <div class="card" style="border-top:4px solid var(--rose-600);">
           <div class="eyebrow">2. Who This Is For</div>
-          <h2 class="h2" style="margin-top:4px;">Every Woman &amp; Caregiving Family</h2>
+          <h2 class="h2" style="margin-top:4px;">Women &amp; Families Across Every Stage</h2>
           <ul style="margin-top:10px;padding-left:16px;display:flex;flex-direction:column;gap:7px;font-size:0.83rem;color:var(--text-secondary);">
-            <li><strong>Sons &amp; Daughters</strong> organising annual checkups, bone/heart scans, and prescriptions for Moms, Aunts &amp; Grandmothers (45–80+).</li>
-            <li><strong>Women in their 20s–40s</strong> managing cycles, PCOS, thyroid, pregnancy planning, antenatal care, or early perimenopause.</li>
-            <li><strong>Teens &amp; Parents (13–19)</strong> catching silent iron/B12 depletion and scheduling HPV vaccination (<em>Cervavac</em>) on time.</li>
+            <li><strong>Sons &amp; Daughters</strong> keeping track of yearly checkups, bone and heart scans, and prescriptions for Moms, Aunts, and Grandmothers (45 to 80+).</li>
+            <li><strong>Women in their 20s to 40s</strong> tracking menstrual health, PCOS, thyroid, pregnancy planning, antenatal care, or perimenopause.</li>
+            <li><strong>Teens &amp; Parents (13 to 19)</strong> catching low iron or B12 early and planning timely HPV vaccination (<em>Cervavac</em>).</li>
           </ul>
         </div>
 
         <div class="card card-subtle" style="border-top:4px solid var(--teal-600);display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
           <div>
             <div class="eyebrow" style="color:var(--teal-700);">3. What To Do Next</div>
-            <h2 class="h2" style="margin-top:4px;">Your 3-Step Next Action</h2>
+            <h2 class="h2" style="margin-top:4px;">Three Simple Steps</h2>
             <ol style="margin-top:10px;padding-left:18px;display:flex;flex-direction:column;gap:7px;font-size:0.83rem;color:var(--text-main);">
-              <li><strong>Build a Medical Profile (2 mins):</strong> Share age, life stage, menstrual/pregnancy history &amp; family risk.</li>
-              <li><strong>Scan Prescriptions &amp; Reports:</strong> Snap a photo or upload a PDF to tailor checks around current medicines &amp; doctor orders.</li>
-              <li><strong>Follow &amp; Ask Sakhi AI:</strong> Track due dates and chat in your preferred language for plain-English/regional report literacy.</li>
+              <li><strong>Answer a 2-minute health profile:</strong> Share age, life stage, cycle or pregnancy history, and family risk.</li>
+              <li><strong>Scan prescriptions &amp; reports:</strong> Take a photo or select a PDF to pull out medicines and test numbers (the file is deleted right after).</li>
+              <li><strong>Follow your yearly plan:</strong> Track due dates and ask Sakhi AI to explain your lab results in simple words.</li>
             </ol>
           </div>
           <button type="button" class="btn btn-primary btn-block" data-action="start-onboarding">
@@ -98,7 +97,7 @@ export function renderLandingPageView() {
       <!-- 4 BIG SCANNABLE NUMBERS -->
       <section>
         <div style="margin-bottom:12px;">
-          <div class="eyebrow">The Numbers Behind the Silence</div>
+          <div class="eyebrow">The Numbers Behind the Gap</div>
           <h2 class="h2">What India’s National Health Data Shows</h2>
         </div>
         <div class="stat-grid-4">
@@ -119,9 +118,9 @@ export function renderLandingPageView() {
       <section class="stats-two-col">
         <div class="card">
           <div class="eyebrow">Preventive Screening Deficit</div>
-          <h3 class="h2" style="margin-top:2px;">Actual Screening vs. Safe Targets</h3>
+          <h3 class="h2" style="margin-top:2px;">Actual Screening vs. Recommended Targets</h3>
           <p class="body-sm" style="margin-top:4px;">
-            Cervical dysplasia, breast lumps, and osteopenia are overwhelmingly manageable when caught early—yet screening remains below 2% nationally.
+            Cervical cell changes, early breast lumps, and bone thinning are far easier to treat when caught early, yet routine screening in India stays below 2%.
           </p>
           <div style="margin-top:8px;">${gapBarsHtml}</div>
         </div>
@@ -129,18 +128,18 @@ export function renderLandingPageView() {
         <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
           <div>
             <div class="eyebrow">Symptom + Screening Awareness</div>
-            <h3 class="h2" style="margin-top:2px;">Why Post-Menopausal Spotting &amp; Early Bone Scans Matter</h3>
+            <h3 class="h2" style="margin-top:2px;">Why Post-Menopausal Spotting &amp; Bone Scans Need Early Attention</h3>
             <p class="body-sm" style="margin-top:6px;">
-              Routine blood tests alone don’t catch everything. Knowing red-flag symptoms—like <strong>any bleeding 12+ months after menopause</strong>—prevents months of anxious delay.
+              Annual blood work alone does not catch every condition. Knowing key warning signs, such as <strong>any bleeding 12 months or more after menopause</strong>, helps families act promptly without panic.
             </p>
             <div class="grid-2" style="margin-top:14px;">
               <div style="background:var(--teal-50);padding:12px;border-radius:12px;border:1px solid #99f6e4;">
                 <div style="font-size:1.25rem;font-weight:900;color:var(--teal-700);">75% – 90%</div>
-                <div class="body-xs" style="margin-top:2px;color:#115e59;">Of post-menopausal bleeding cases turn out <strong>benign</strong> (like simple endometrial thickening)</div>
+                <div class="body-xs" style="margin-top:2px;color:#115e59;">Of post-menopausal bleeding cases turn out <strong>benign</strong> (such as simple endometrial thickening)</div>
               </div>
               <div style="background:var(--rose-50);padding:12px;border-radius:12px;border:1px solid #fecdd3;">
                 <div style="font-size:1.25rem;font-weight:900;color:var(--plum-800);">10% – 25%</div>
-                <div class="body-xs" style="margin-top:2px;color:var(--plum-900);">Involve uterine or cervical malignancy caught early via a quick <strong>TVS Ultrasound</strong></div>
+                <div class="body-xs" style="margin-top:2px;color:var(--plum-900);">Involve uterine or cervical cancer that a timely <strong>TVS Ultrasound</strong> helps catch early</div>
               </div>
             </div>
           </div>
@@ -158,7 +157,6 @@ export function renderLandingPageView() {
   `;
 }
 
-// Medically Relevant 4-Step Clinical Intake Questionnaire
 export function renderOnboardingWizardView(wizard) {
   const step = wizard.step || 1;
   const totalSteps = 4;
@@ -178,7 +176,7 @@ export function renderOnboardingWizardView(wizard) {
       <div class="stack" style="gap:18px;">
         <div>
           <h1 class="h1">1. Basics, Body Metrics &amp; Diet</h1>
-          <p class="body-sm" style="margin-top:4px;">Asian-Indian metabolic thresholds (BMI ≥ 23) and dietary patterns help calibrate iron, B12, and sugar screening.</p>
+          <p class="body-sm" style="margin-top:4px;">Asian-Indian BMI thresholds (23+) and everyday diet help tailor iron, Vitamin B12, and blood sugar checks.</p>
         </div>
 
         <div class="relation-grid">
@@ -230,7 +228,7 @@ export function renderOnboardingWizardView(wizard) {
             <label class="field-label" for="wiz-tobacco">Tobacco / Betel Nut (Paan/Supari) Exposure</label>
             <select id="wiz-tobacco" class="select">
               <option value="no" ${!mh.tobaccoBetel ? 'selected' : ''}>None</option>
-              <option value="yes" ${mh.tobaccoBetel ? 'selected' : ''}>Yes (Current or Past — adds Oral Check)</option>
+              <option value="yes" ${mh.tobaccoBetel ? 'selected' : ''}>Yes (Current or Past, adds Oral Check)</option>
             </select>
           </div>
         </div>
@@ -249,7 +247,7 @@ export function renderOnboardingWizardView(wizard) {
       <div class="stack" style="gap:16px;">
         <div>
           <h1 class="h1">2. Life Stage, Cycle &amp; Obstetric History</h1>
-          <p class="body-sm" style="margin-top:4px;">Reproductive milestones strongly shape bone, thyroid, heart, and uterine risk decades later.</p>
+          <p class="body-sm" style="margin-top:4px;">Reproductive milestones strongly influence bone, thyroid, heart, and uterine health later in life.</p>
         </div>
 
         <div class="field-group">
@@ -274,8 +272,8 @@ export function renderOnboardingWizardView(wizard) {
             <label class="field-label" for="wiz-pmb">Any vaginal spotting or bleeding 12+ months after periods stopped?</label>
             <select id="wiz-pmb" class="select">
               <option value="no" ${mh.pmbHistory === 'no' || !mh.pmbHistory ? 'selected' : ''}>No post-menopausal spotting</option>
-              <option value="yes_evaluated" ${mh.pmbHistory === 'yes_evaluated' ? 'selected' : ''}>Yes — evaluated by Gynecologist (keep follow-up active)</option>
-              <option value="yes_unchecked" ${mh.pmbHistory === 'yes_unchecked' ? 'selected' : ''}>Yes — not yet evaluated (high priority check)</option>
+              <option value="yes_evaluated" ${mh.pmbHistory === 'yes_evaluated' ? 'selected' : ''}>Yes, evaluated by a Gynecologist (keep follow-up active)</option>
+              <option value="yes_unchecked" ${mh.pmbHistory === 'yes_unchecked' ? 'selected' : ''}>Yes, not yet checked (high priority)</option>
             </select>
           </div>
         `
@@ -285,8 +283,8 @@ export function renderOnboardingWizardView(wizard) {
             <label class="field-label" for="wiz-cycle">Menstrual Cycle Pattern (Last 6 Months)</label>
             <select id="wiz-cycle" class="select">
               <option value="regular" ${mh.menstrualPattern === 'regular' ? 'selected' : ''}>Regular (24–35 days, moderate flow)</option>
-              <option value="irregular_long" ${mh.menstrualPattern === 'irregular_long' ? 'selected' : ''}>Irregular / Delayed (>35 days apart or skipped months)</option>
-              <option value="heavy_clots" ${mh.menstrualPattern === 'heavy_clots' ? 'selected' : ''}>Heavy bleeding, large clots, or >7 days</option>
+              <option value="irregular_long" ${mh.menstrualPattern === 'irregular_long' ? 'selected' : ''}>Irregular or delayed (over 35 days apart or skipped months)</option>
+              <option value="heavy_clots" ${mh.menstrualPattern === 'heavy_clots' ? 'selected' : ''}>Heavy bleeding, large clots, or lasting over 7 days</option>
               <option value="intermenstrual_spotting" ${mh.menstrualPattern === 'intermenstrual_spotting' ? 'selected' : ''}>Spotting between periods or after intercourse</option>
             </select>
           </div>
@@ -346,7 +344,7 @@ export function renderOnboardingWizardView(wizard) {
       <div class="stack" style="gap:16px;">
         <div>
           <h1 class="h1">3. Medical Conditions &amp; Family Risk</h1>
-          <p class="body-sm" style="margin-top:4px;">Select any known diagnoses for ${escapeHtml(wizard.name || 'her')}, plus close blood-relative history (mother, sister, father, aunt).</p>
+          <p class="body-sm" style="margin-top:4px;">Select any known diagnoses for ${escapeHtml(wizard.name || 'her')}, along with close blood-relative history (mother, sister, father, aunt).</p>
         </div>
 
         <div class="field-group">
@@ -370,7 +368,7 @@ export function renderOnboardingWizardView(wizard) {
             ${[
               { id: 'breast_ovarian_ca', label: 'Breast or Ovarian Cancer' },
               { id: 'uterine_cervical_ca', label: 'Uterine / Endometrial / Colon Cancer' },
-              { id: 'early_heart', label: 'Early Heart Attack / Stroke (<55 yrs)' },
+              { id: 'early_heart', label: 'Early Heart Attack / Stroke (under 55)' },
               { id: 'diabetes', label: 'Type 2 Diabetes in Parents/Siblings' },
               { id: 'osteoporosis_fracture', label: 'Hip or Spine Fracture in Elder Parent' }
             ]
@@ -398,7 +396,7 @@ export function renderOnboardingWizardView(wizard) {
         <div>
           <h1 class="h1">4. Current Medications &amp; Save Option</h1>
           <p class="body-sm" style="margin-top:4px;">
-            Certain regular medicines (like Metformin, Thyronorm, BP meds, or PPIs) require specific vitamin, kidney, or liver checks. You can also scan full prescriptions on the next screen!
+            Regular medicines (like Metformin, Thyronorm, BP tablets, or acidity PPIs) often benefit from specific vitamin, kidney, or liver checks. You can also scan prescriptions on the next screen.
           </p>
         </div>
 

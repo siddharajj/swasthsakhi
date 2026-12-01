@@ -1,4 +1,4 @@
-// SwasthSakhi — Clean Bento Health Care Dashboard, Yearly Schedule & Account Modal Views
+// Swasth Sakhi: Clean Bento Health Care Dashboard, Yearly Schedule & Account Modal Views
 import {
   LIFE_PHASES,
   CONDITIONS_CATALOG,
@@ -28,7 +28,7 @@ export function renderCareDashboardView(profile, uiState) {
   // Active batch tab inside the main dashboard card (defaults to 'all')
   const batchTab = uiState.dashBatchTab || 'all';
   let displayedTests = plan.tests;
-  let batchDesc = 'Showing all recommended screenings — filter by visit type above to plan your appointments.';
+  let batchDesc = 'Showing all recommended screenings. Filter by visit type above to plan your appointments.';
   if (batchTab === 'morning_fasting_home') {
     displayedTests = plan.batches.morning_fasting_home;
     batchDesc = BATCH_GROUPS_META.morning_fasting_home.subtitle;

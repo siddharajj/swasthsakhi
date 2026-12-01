@@ -1,4 +1,4 @@
-// SwasthSakhi — Non-Medical Educational Lab & Imaging Result Literacy Engine
+// Swasth Sakhi: Non-Medical Educational Lab & Imaging Result Literacy Engine
 // Strictly educational wellness literacy: translates numbers into plain language,
 // applies life-phase & Asian-Indian reference context, and generates Doctor Visit Questions.
 // Does NOT diagnose conditions or prescribe treatments/dosages.
@@ -21,7 +21,7 @@ export const BIOMARKERS_SPEC = [
           badge: 'Markedly Below Reference',
           explain: `At ${val} g/dL, Hemoglobin is well below the ${lowCutoff} g/dL reference for ${phase === 'pregnancy' ? 'pregnancy' : 'adult women'}.`,
           foodLifestyle: 'Pair iron-rich Indian foods (ragi, rajma, kala chana, Til/sesame, greens) with lemon/amla (Vitamin C), and keep tea/coffee 1 hour away from meals.',
-          doctorQuestion: `My Hemoglobin is ${val} g/dL — should we check peripheral smear, Ferritin, B12, and investigate any hidden blood loss?`
+          doctorQuestion: `My Hemoglobin is ${val} g/dL. Should we check peripheral smear, Ferritin, B12, and investigate any hidden blood loss?`
         };
       }
       if (val < lowCutoff) {
@@ -30,7 +30,7 @@ export const BIOMARKERS_SPEC = [
           badge: 'Below Reference (<' + lowCutoff + ' g/dL)',
           explain: `57% of Indian women fall in this mild-to-moderate low Hemoglobin zone (<${lowCutoff} g/dL), often causing normalized tiredness, breathlessness, or hair fall.`,
           foodLifestyle: 'Combine dietary iron + Vitamin C at lunch/dinner; avoid taking calcium and iron at the exact same meal as they compete for absorption.',
-          doctorQuestion: `My Hemoglobin (${val} g/dL) is below ${lowCutoff} g/dL — what is the root cause (iron store depletion, B12, heavy cycles, or thalassemia trait)?`
+          doctorQuestion: `My Hemoglobin (${val} g/dL) is below ${lowCutoff} g/dL. What is the root cause (iron store depletion, B12, heavy cycles, or thalassemia trait)?`
         };
       }
       return {
@@ -58,7 +58,7 @@ export const BIOMARKERS_SPEC = [
           badge: 'Depleted Iron Reserves (<15)',
           explain: `Ferritin of ${val} ng/mL indicates near-empty stored iron reserves, even if Hemoglobin still looks borderline normal.`,
           foodLifestyle: 'Prioritize iron + Vitamin C pairing (lemon squeezed over dal/palak) and discuss replenishment with your doctor.',
-          doctorQuestion: `My Serum Ferritin is ${val} ng/mL — how should we safely rebuild my iron stores and address why they are dropping?`
+          doctorQuestion: `My Serum Ferritin is ${val} ng/mL. How should we safely rebuild my iron stores and address why they are dropping?`
         };
       }
       if (val < 30) {
@@ -76,7 +76,7 @@ export const BIOMARKERS_SPEC = [
           badge: 'Above Typical Female Range',
           explain: `Ferritin (${val} ng/mL) can rise either from excess iron supplementation or as an acute-phase marker of inflammation/fatty liver.`,
           foodLifestyle: 'Pause any unprescribed iron tonics until reviewed by your physician.',
-          doctorQuestion: `My Ferritin is elevated at ${val} ng/mL — does this reflect inflammation/metabolic changes or iron overload?`
+          doctorQuestion: `My Ferritin is elevated at ${val} ng/mL. Does this reflect inflammation/metabolic changes or iron overload?`
         };
       }
       return {
@@ -105,7 +105,7 @@ export const BIOMARKERS_SPEC = [
           badge: 'Low TSH (<0.4 mIU/L)',
           explain: `Low TSH (${val} mIU/L) can reflect an overactive thyroid (hyperthyroidism), postpartum thyroiditis phase, or slightly high thyroid tablet strength.`,
           foodLifestyle: 'Note any palpitations, heat intolerance, tremors, or sudden weight loss to share at your consult.',
-          doctorQuestion: `My TSH is ${val} mIU/L — should we check Free T3/Free T4 or review my thyroid medication?`
+          doctorQuestion: `My TSH is ${val} mIU/L. Should we check Free T3/Free T4 or review my thyroid medication?`
         };
       }
       if (pregSensitive && val > 2.5) {
@@ -121,9 +121,9 @@ export const BIOMARKERS_SPEC = [
         return {
           status: 'discuss_soon',
           badge: 'Elevated TSH (>4.5 mIU/L)',
-          explain: `TSH of ${val} mIU/L sits above typical adult reference (~0.45–4.5 mIU/L), suggesting sluggish thyroid signaling (subclinical or clinical hypothyroidism) — 4–5× more common in Indian women.`,
+          explain: `TSH of ${val} mIU/L sits above typical adult reference (~0.45–4.5 mIU/L), suggesting sluggish thyroid signaling (subclinical or clinical hypothyroidism), 4–5× more common in Indian women.`,
           foodLifestyle: 'Avoid raw goitrogenic mega-juices on an empty stomach; check Vitamin D & lipids as hypothyroidism raises LDL.',
-          doctorQuestion: `My TSH is ${val} mIU/L — could we check Free T4 and Anti-TPO to decide whether monitoring or treatment is appropriate?`
+          doctorQuestion: `My TSH is ${val} mIU/L. Could we check Free T4 and Anti-TPO to decide whether monitoring or treatment is appropriate?`
         };
       }
       return {
@@ -151,16 +151,16 @@ export const BIOMARKERS_SPEC = [
           badge: 'Diabetic Reference Zone (≥6.5%)',
           explain: `HbA1c of ${val}% reflects elevated 3-month average glucose in the diabetic reference range (note: severe iron/B12 anemia can also slightly skew HbA1c).`,
           foodLifestyle: 'Walk 15 minutes after meals, prioritize protein/fiber before rotis/rice, and consult a physician promptly.',
-          doctorQuestion: `My HbA1c is ${val}% — let’s confirm with fasting/post-meal glucose and build a structured management plan.`
+          doctorQuestion: `My HbA1c is ${val}%. Let’s confirm with fasting/post-meal glucose and build a structured management plan.`
         };
       }
       if (val >= 5.7) {
         return {
           status: 'attention',
           badge: 'Pre-Diabetes Window (5.7–6.4%)',
-          explain: `${val}% falls in the early insulin-resistance / pre-diabetes window — the #1 most reversible stage through movement, muscle building, and meal sequencing!`,
+          explain: `${val}% falls in the early insulin-resistance / pre-diabetes window, the #1 most reversible stage through movement, muscle building, and meal sequencing!`,
           foodLifestyle: 'Eat sabzi + dal/curd/paneer/eggs first on your plate before rice/roti; add 3 days/week of strength exercises.',
-          doctorQuestion: `My HbA1c is ${val}% in the pre-diabetic range — what lifestyle targets and retest timeline should I follow?`
+          doctorQuestion: `My HbA1c is ${val}% in the pre-diabetic range. What lifestyle targets and retest timeline should I follow?`
         };
       }
       return {
@@ -189,7 +189,7 @@ export const BIOMARKERS_SPEC = [
           badge: 'Elevated Fasting Glucose (≥126)',
           explain: `Fasting glucose of ${val} mg/dL exceeds the 126 mg/dL threshold.`,
           foodLifestyle: 'Confirm 8–10 hour overnight fast and review alongside HbA1c with your doctor.',
-          doctorQuestion: `My fasting blood sugar is ${val} mg/dL — what confirmatory tests and steps do you recommend?`
+          doctorQuestion: `My fasting blood sugar is ${val} mg/dL. What confirmatory tests and steps do you recommend?`
         };
       }
       if (val > upper) {
@@ -198,7 +198,7 @@ export const BIOMARKERS_SPEC = [
           badge: `Borderline Fasting (> ${upper} mg/dL)`,
           explain: `${val} mg/dL is slightly above the ${upper} mg/dL reference (${phase === 'pregnancy' ? 'stricter antenatal target' : 'impaired fasting glucose 100–125'}).`,
           foodLifestyle: 'Earlier dinners (2.5–3 hours before sleep) and a 15-minute post-dinner stroll noticeably help morning fasting numbers.',
-          doctorQuestion: `My fasting glucose is ${val} mg/dL — should we pair this with a 2-hour post-meal / OGTT check?`
+          doctorQuestion: `My fasting glucose is ${val} mg/dL. Should we pair this with a 2-hour post-meal / OGTT check?`
         };
       }
       return {
@@ -226,7 +226,7 @@ export const BIOMARKERS_SPEC = [
           badge: 'Elevated Insulin Signal (>12 µIU/mL)',
           explain: `Even if lab sheets print up to 24 µIU/mL, fasting insulin at ${val} µIU/mL suggests your pancreas is working extra hard to keep blood sugar normal (classic in South Asian PCOS & perimenopause).`,
           foodLifestyle: 'Cut liquid sugars/packaged juices, pair carbs with protein, and build leg/core muscle (muscle acts as a glucose sponge).',
-          doctorQuestion: `My Fasting Insulin is ${val} µIU/mL — does this indicate insulin resistance contributing to my cycle or metabolic pattern?`
+          doctorQuestion: `My Fasting Insulin is ${val} µIU/mL. Does this indicate insulin resistance contributing to my cycle or metabolic pattern?`
         };
       }
       return {
@@ -253,8 +253,8 @@ export const BIOMARKERS_SPEC = [
           status: 'discuss_soon',
           badge: 'Deficient (<20 ng/mL)',
           explain: `${val} ng/mL is in the Vitamin D deficiency bracket (shared by 70–90% of Indian women), limiting bone calcium uptake and aggravating body aches.`,
-          foodLifestyle: 'Vitamin D is fat-soluble — doctors typically pair a guided loading/maintenance schedule with healthy dietary fats and morning sunlight.',
-          doctorQuestion: `My Vitamin D is ${val} ng/mL — what safe replenishment schedule and maintenance plan should I follow?`
+          foodLifestyle: 'Vitamin D is fat-soluble, doctors typically pair a guided loading/maintenance schedule with healthy dietary fats and morning sunlight.',
+          doctorQuestion: `My Vitamin D is ${val} ng/mL. What safe replenishment schedule and maintenance plan should I follow?`
         };
       }
       if (val < 30) {
@@ -263,7 +263,7 @@ export const BIOMARKERS_SPEC = [
           badge: 'Insufficient (20–29 ng/mL)',
           explain: `${val} ng/mL sits just short of the ≥30 ng/mL bone-protective sufficiency zone.`,
           foodLifestyle: 'Include fortified milk/curd, mushrooms, or eggs and discuss maintenance support with your doctor.',
-          doctorQuestion: `My Vitamin D is ${val} ng/mL — should we top it up into the 30–50 ng/mL sufficiency window?`
+          doctorQuestion: `My Vitamin D is ${val} ng/mL. Should we top it up into the 30–50 ng/mL sufficiency window?`
         };
       }
       if (val > 100) {
@@ -272,7 +272,7 @@ export const BIOMARKERS_SPEC = [
           badge: 'Excess / Toxicity Alert (>100)',
           explain: `${val} ng/mL is dangerously high (usually from unsupervised high-dose weekly sachets/injections taken too long).`,
           foodLifestyle: 'Stop any Vitamin D supplements immediately and consult your physician to check serum calcium.',
-          doctorQuestion: `My Vitamin D reached ${val} ng/mL — should we check Serum Calcium and pause supplementation?`
+          doctorQuestion: `My Vitamin D reached ${val} ng/mL. Should we check Serum Calcium and pause supplementation?`
         };
       }
       return {
@@ -300,16 +300,16 @@ export const BIOMARKERS_SPEC = [
           badge: 'Deficient (<200 pg/mL)',
           explain: `${val} pg/mL is below standard B12 sufficiency, a frequent cause of fatigue, mouth ulcers, low mood, and pins-and-needles in hands/feet.`,
           foodLifestyle: 'Include curd, buttermilk, paneer, milk, fortified foods (or eggs/fish if non-veg), and ask your doctor about restoration.',
-          doctorQuestion: `My Vitamin B12 is ${val} pg/mL — what form of B12 replenishment do you advise for me?`
+          doctorQuestion: `My Vitamin B12 is ${val} pg/mL. What form of B12 replenishment do you advise for me?`
         };
       }
       if (val < 300) {
         return {
           status: 'attention',
           badge: 'Borderline Zone (200–299 pg/mL)',
-          explain: `While >200 pg/mL clears the lowest lab bar, neurological & energy wellness is typically stronger above 300–350 pg/mL — especially on vegetarian diets or Metformin.`,
+          explain: `While >200 pg/mL clears the lowest lab bar, neurological & energy wellness is typically stronger above 300–350 pg/mL, especially on vegetarian diets or Metformin.`,
           foodLifestyle: 'Boost daily fermented dairy (dahi/chaas), paneer, or nutritional yeast.',
-          doctorQuestion: `My B12 is ${val} pg/mL in the 200–300 borderline window — would addressing this help energy or nerve comfort?`
+          doctorQuestion: `My B12 is ${val} pg/mL in the 200–300 borderline window. Would addressing this help energy or nerve comfort?`
         };
       }
       return {
@@ -337,7 +337,7 @@ export const BIOMARKERS_SPEC = [
           badge: 'High LDL (≥160 mg/dL)',
           explain: `LDL of ${val} mg/dL is elevated. Note: untreated hypothyroidism and menopause estrogen drop both push LDL sharply upward!`,
           foodLifestyle: 'Swap deep-fried snacks & excess vanaspati/reheated oils for soluble fiber (oats, barley/jau, flaxseed/alsi, walnuts, methi) and check TSH.',
-          doctorQuestion: `My LDL cholesterol is ${val} mg/dL — could thyroid or menopausal shifts be contributing, and what is my personal cardiac target?`
+          doctorQuestion: `My LDL cholesterol is ${val} mg/dL. Could thyroid or menopausal shifts be contributing, and what is my personal cardiac target?`
         };
       }
       if (val >= 130 || ((phase === 'post_menopause' || phase === 'senior') && val >= 115)) {
@@ -374,9 +374,9 @@ export const BIOMARKERS_SPEC = [
           return {
             status: 'discuss_soon',
             badge: 'Post-Menopause Review Needed (>4 mm)',
-            explain: `After menopause, the uterine lining normally stays thin (typically ≤4 mm, especially if investigating post-menopausal bleeding). A reading of ${val} mm is called endometrial thickening — 75–90% of PMB cases turn out benign (polyps, simple hyperplasia), yet prompt Gynecologist evaluation is essential to rule out malignancy.`,
-            foodLifestyle: 'Do NOT panic — bring your exact scan film & report promptly to your Gynecologist to see if hysteroscopy or gentle endometrial sampling is indicated.',
-            doctorQuestion: `My post-menopausal TVS ultrasound notes an endometrial thickness of ${val} mm — should we evaluate for a benign polyp/hyperplasia or perform an endometrial biopsy?`
+            explain: `After menopause, the uterine lining normally stays thin (typically ≤4 mm, especially if investigating post-menopausal bleeding). A reading of ${val} mm is called endometrial thickening, 75–90% of PMB cases turn out benign (polyps, simple hyperplasia), yet prompt Gynecologist evaluation is essential to rule out malignancy.`,
+            foodLifestyle: 'Do NOT panic, bring your exact scan film & report promptly to your Gynecologist to see if hysteroscopy or gentle endometrial sampling is indicated.',
+            doctorQuestion: `My post-menopausal TVS ultrasound notes an endometrial thickness of ${val} mm. Should we evaluate for a benign polyp/hyperplasia or perform an endometrial biopsy?`
           };
         }
         return {
@@ -394,7 +394,7 @@ export const BIOMARKERS_SPEC = [
           badge: 'Thickened Pre-Menopausal Lining (>16 mm)',
           explain: `Before menopause, lining thickness changes naturally across the month (3–5 mm right after period, up to 12–16 mm before next period). At ${val} mm, your Gynecologist will correlate this with your exact cycle day and bleeding pattern.`,
           foodLifestyle: 'Note the exact Day 1 of your last menstrual period when showing this scan to your Gynecologist.',
-          doctorQuestion: `My TVS shows ${val} mm endometrial thickness on Day __ of my cycle — should we repeat the scan right after my next period (Day 5–7)?`
+          doctorQuestion: `My TVS shows ${val} mm endometrial thickness on Day __ of my cycle. Should we repeat the scan right after my next period (Day 5–7)?`
         };
       }
       return {
@@ -422,16 +422,16 @@ export const BIOMARKERS_SPEC = [
           badge: 'Osteoporosis Threshold (≤ -2.5)',
           explain: `A T-score of ${val} falls in the WHO Osteoporosis category, meaning bones are porous and need structured medical + fall-prevention protection before any slip occurs.`,
           foodLifestyle: 'Ensure good indoor lighting, non-slip bathroom mats, supervised resistance balance work, and adequate protein + calcium + Vit D.',
-          doctorQuestion: `My DEXA T-score is ${val} — what bone-strengthening therapy, Vitamin D/Calcium balance, and safe exercises should I start?`
+          doctorQuestion: `My DEXA T-score is ${val}. What bone-strengthening therapy, Vitamin D/Calcium balance, and safe exercises should I start?`
         };
       }
       if (val < -1.0) {
         return {
           status: 'attention',
           badge: 'Osteopenia / Early Bone Thinning (-1.0 to -2.4)',
-          explain: `A T-score of ${val} signals Osteopenia (early bone mineral loss, affecting ~42% of post-menopausal Indian women) — the ideal window to halt progression before osteoporosis!`,
+          explain: `A T-score of ${val} signals Osteopenia (early bone mineral loss, affecting ~42% of post-menopausal Indian women), the ideal window to halt progression before osteoporosis!`,
           foodLifestyle: 'Combine weight-bearing brisk walks + light strength training + ragi/curd/paneer/sesame + sufficient Vitamin D (≥30 ng/mL).',
-          doctorQuestion: `My DEXA shows Osteopenia (T-score ${val}) — how can we protect my bone density and when should I repeat my DEXA scan?`
+          doctorQuestion: `My DEXA shows Osteopenia (T-score ${val}). How can we protect my bone density and when should I repeat my DEXA scan?`
         };
       }
       return {
@@ -489,7 +489,7 @@ export function analyzeReportValues(valuesObj, phase = 'pre_menopausal') {
       };
       if (score >= 2.5) {
         doctorQuestions.push(
-          `Based on my Fasting Glucose (${fg}) and Fasting Insulin (${fi}), my HOMA-IR calculates to ${score} — what metabolic steps do you recommend?`
+          `Based on my Fasting Glucose (${fg}) and Fasting Insulin (${fi}), my HOMA-IR calculates to ${score}. What metabolic steps do you recommend?`
         );
       }
     }

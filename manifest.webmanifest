@@ -1,12 +1,12 @@
 {
-  "name": "SwasthSakhi — Women's Health & Screening Plan",
-  "short_name": "SwasthSakhi",
-  "description": "Personalised life-stage preventive health screening plan, India lab access guide, non-medical report literacy analyser, and women's health stats awareness hub.",
+  "name": "Swasth Sakhi: Women's Health & Screening Plan",
+  "short_name": "Swasth Sakhi",
+  "description": "Personalised life-stage preventive health screening plan, India lab access guide, non-medical report literacy companion, and women's health stats hub.",
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#FFFBF8",
-  "theme_color": "#9D174D",
+  "background_color": "#FAF7F5",
+  "theme_color": "#7A163E",
   "icons": [
     {
       "src": "./icon.svg",

@@ -1,4 +1,4 @@
-// SwasthSakhi — User Journey Vault & Demo State Manager
+// Swasth Sakhi: User Journey Vault & Demo State Manager
 // Ensures first-time visitors land on the Data & Story Hook page (NOT random demo profiles),
 // can optionally try the interactive Demo (Maa & Ananya), or build their own clean profile.
 

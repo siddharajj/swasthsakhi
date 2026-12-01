@@ -1,9 +1,9 @@
-// SwasthSakhi — $0 Zero-Cost Conversational Multilingual AI Assistant & Multimodal Scanner
+// Swasth Sakhi: $0 Zero-Cost Conversational Multilingual AI Assistant & Multimodal Scanner
 // Strictly $0 Cost Architecture:
 // 1. Default Out-of-the-Box Mode ($0, Zero Key Needed): Built-in conversational health-literacy engine
 //    that speaks/adapts to the user's preferred language, asks step-by-step for lab results,
 //    parses numbers into their profile, explains markers & prescriptions without giving medical advice.
-// 2. Optional $0 Free-Tier Gemini Mode (Google AI Studio Free Tier — no billing required):
+// 2. Optional $0 Free-Tier Gemini Mode (Google AI Studio Free Tier: no billing required):
 //    Uses the official Gemini Interactions API (`POST /v1/interactions`) with `gemini-3.5-flash-lite`
 //    (or `gemini-4-hydrogen`), `store: false`, for rich 22-Indian-language chat & camera/PDF vision!
 
@@ -231,7 +231,7 @@ export async function scanDocumentWithZeroCostEngine({
 export function getInitialSakhiGreeting(profile, langCode = 'en') {
   const greetings = {
     en: `Namaste! I’m **Sakhi**, your non-medical health literacy companion for **${profile.name}**.\n\nYou can:\n• Tell me any lab numbers (e.g. *"Hb is 10.8 and TSH is 5.2"*) and I’ll log & explain them\n• Tap **"Ask Me Step-by-Step"** so I can guide you through entering a report\n• Ask what a test or prescribed medicine check means in simple words`,
-    hi: `नमस्ते! मैं **सखी** हूँ — **${profile.name}** के लिए आपकी स्वास्थ्य जागरूकता साथी (यह डॉक्टरी सलाह नहीं है)।\n\nआप मुझसे:\n• अपनी रिपोर्ट के नंबर बता सकती हैं (जैसे *"Hb 10.8 है और TSH 5.2"*) — मैं उन्हें सरल भाषा में समझाऊँगी\n• **"एक-एक करके रिपोर्ट दर्ज करें"** चुन सकती हैं\n• किसी भी जांच या दवाई से जुड़ी सावधानी पूछ सकती हैं`
+    hi: `नमस्ते! मैं **सखी** हूँ, **${profile.name}** के लिए आपकी स्वास्थ्य जागरूकता साथी (यह डॉक्टरी सलाह नहीं है)।\n\nआप मुझसे:\n• अपनी रिपोर्ट के नंबर बता सकती हैं (जैसे *"Hb 10.8 है और TSH 5.2"*), मैं उन्हें सरल भाषा में समझाऊँगी\n• **"एक-एक करके रिपोर्ट दर्ज करें"** चुन सकती हैं\n• किसी भी जांच या दवाई से जुड़ी सावधानी पूछ सकती हैं`
   };
   return greetings[langCode] || greetings.en;
 }
@@ -350,7 +350,7 @@ export async function generateSakhiReply({
     const evalOut = analyzeReportValues(capturedValues, profile.phase);
     parts.push(`✅ **Saved to ${profile.name}’s Lab Check:**`);
     for (const r of evalOut.results) {
-      parts.push(`• **${r.label}: ${r.value} ${r.unit}** (${r.badge}) — ${r.explain}`);
+      parts.push(`• **${r.label}: ${r.value} ${r.unit}** (${r.badge}), ${r.explain}`);
       if (r.doctorQuestion) {
         parts.push(`  *Ask your doctor:* "${r.doctorQuestion}"`);
       }
@@ -393,7 +393,7 @@ export async function generateSakhiReply({
       if (analysis.results.length) {
         parts.push(`Here is a plain-language look at **${profile.name}’s** ${analysis.results.length} recorded markers *(educational literacy, not medical diagnosis)*:`);
         for (const r of analysis.results.slice(0, 5)) {
-          parts.push(`• **${r.label} (${r.value} ${r.unit} — ${r.badge}):** ${r.plainMeaning}.`);
+          parts.push(`• **${r.label} (${r.value} ${r.unit}, ${r.badge}):** ${r.plainMeaning}.`);
         }
         if (analysis.doctorQuestions.length) {
           parts.push(`\n**Top Question for Your Doctor:** "${analysis.doctorQuestions[0]}"`);
@@ -411,7 +411,7 @@ export async function generateSakhiReply({
     }
   }
 
-  parts.push('\n*🛡️ Educational wellness guide — always consult your Gynecologist or Physician for medical advice.*');
+  parts.push('\n*🛡️ Educational wellness guide. Always consult your Gynecologist or Physician for medical advice.*');
 
   return {
     reply: parts.join('\n\n'),

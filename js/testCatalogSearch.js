@@ -1,4 +1,4 @@
-// SwasthSakhi — Comprehensive Diagnostic Test Catalog & Typo-Tolerant Fuzzy Search
+// Swasth Sakhi: Comprehensive Diagnostic Test Catalog & Typo-Tolerant Fuzzy Search
 // Lets users search 100+ blood, urine, hormone, cardiac, cancer & imaging tests
 // (even with common Indian abbreviations, colloquial terms, or spelling typos),
 // OR add any custom doctor-prescribed test with a Frequency + Next Due Date schedule.
@@ -26,7 +26,7 @@ export const EXTENDED_DOCTOR_TESTS = [
     accessTier: 'direct_home',
     inrRange: '₹1,400 – ₹2,200',
     defaultFreq: '12m',
-    whereInIndia: 'Direct home sample collection or NABL lab — can be drawn on any day of the menstrual cycle.',
+    whereInIndia: 'Direct home sample collection or NABL lab. Can be drawn on any day of the menstrual cycle.',
     whyItMatters: 'Estimates ovarian follicle reserve when planning pregnancy, IVF, or evaluating PCOS.',
     prepNote: 'No fasting required; cycle-day independent.'
   },

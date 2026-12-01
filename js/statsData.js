@@ -1,4 +1,4 @@
-// SwasthSakhi — India Women's Health Gap: Data, Epidemiology & Awareness Hub
+// Swasth Sakhi: India Women's Health Gap: Data, Epidemiology & Awareness Hub
 // Sources: NFHS-5 (2019–21, Ministry of Health & Family Welfare, Govt of India),
 // ICMR, FOGSI, Indian Menopause Society (IMS), GLOBOCAN India & Peer-Reviewed Tertiary Studies.
 
@@ -110,7 +110,7 @@ export const SILENT_DEFICIENCIES = [
 export const PMB_SPOTLIGHT = {
   title: 'Why Post-Menopausal Bleeding (PMB) Must Never Be Brushed Off',
   storyContext:
-    'Many mothers and elders in Indian homes hesitate to mention spotting years after periods stop — assuming it is "heat in the body" or a harmless leftover flush.',
+    'Many mothers and elders in Indian homes hesitate to mention spotting years after periods stop, assuming it is "heat in the body" or a harmless leftover flush.',
   stats: [
     { figure: '1.8% – 3.5%', caption: 'Post-menopausal women who experience PMB' },
     { figure: '75% – 90%', caption: 'Turn out BENIGN (atrophy, benign polyps, simple endometrial thickening)' },
@@ -118,7 +118,7 @@ export const PMB_SPOTLIGHT = {
     { figure: '≤ 4 mm', caption: 'Typical normal post-menopausal endometrial thickness reference on TVS scan' }
   ],
   takeaway:
-    'Most causes ARE benign and treatable — which is why fear shouldn’t delay a checkup. A quick, non-surgical Transvaginal Ultrasound (TVS) + Gynecologist visit catches benign endometrial thickening early and rules out cancer when it is >90% curable.'
+    'Most causes ARE benign and treatable, which is why fear shouldn’t delay a checkup. A quick, non-surgical Transvaginal Ultrasound (TVS) + Gynecologist visit catches benign endometrial thickening early and rules out cancer when it is >90% curable.'
 };
 
 export const INDIA_BREAKTHROUGHS = [
@@ -145,20 +145,20 @@ export const SHAREABLE_CARDS = [
     audience: 'For Moms, Aunts & 45+ Family Groups',
     title: '3 Things Every Indian Woman Over 45 Should Know',
     whatsappText:
-      '🌸 *Health Note for the Women We Love (45+)* 🌸\n\n1️⃣ *Earlier Menopause in India:* Average menopause in India is ~46 yrs (5 yrs earlier than Western charts) — meaning bone (DEXA scan) & heart/lipid checks matter earlier.\n2️⃣ *Never Ignore Spotting:* ANY bleeding/spotting 12+ months after periods stop needs a prompt Gynecologist + TVS Ultrasound check (75–90% are benign like simple lining thickening, and checking early keeps you safe!).\n3️⃣ *Vitamin D + Calcium:* ~80% of Indian women are low in Vitamin D, weakening bones silently.\n\nCreate a free, private screening checklist on *SwasthSakhi* (no login needed)!'
+      '🌸 *Health Note for the Women We Love (45+)* 🌸\n\n1️⃣ *Earlier Menopause in India:* Average menopause in India is ~46 yrs (5 yrs earlier than Western charts), meaning bone (DEXA scan) & heart/lipid checks matter earlier.\n2️⃣ *Never Ignore Spotting:* ANY bleeding/spotting 12+ months after periods stop needs a prompt Gynecologist + TVS Ultrasound check (75–90% are benign like simple lining thickening, and checking early keeps you safe!).\n3️⃣ *Vitamin D + Calcium:* ~80% of Indian women are low in Vitamin D, weakening bones silently.\n\nCreate a free, private screening checklist on *Swasth Sakhi* (no login needed)!'
   },
   {
     id: 'cervical_gap',
     audience: 'For Sisters, Friends & Women 25–60',
     title: 'Closing India’s 98% Cervical & Breast Screening Gap',
     whatsappText:
-      '💡 *Did You Know? (NFHS-5 India Data)*\n\n• *98.1%* of Indian women aged 30–49 have NEVER had a cervical screening test.\n• *99.1%* have never had a clinical breast exam.\n• *57%* live with anemia, normalizing constant tiredness.\n\nCervical cancer is almost 100% preventable with timely Pap / HPV DNA screening ( every 3–5 yrs) + HPV vaccination (*Cervavac* for ages 9–26).\n\nCheck your personalised age-wise India health plan on *SwasthSakhi*!'
+      '💡 *Did You Know? (NFHS-5 India Data)*\n\n• *98.1%* of Indian women aged 30–49 have NEVER had a cervical screening test.\n• *99.1%* have never had a clinical breast exam.\n• *57%* live with anemia, normalizing constant tiredness.\n\nCervical cancer is almost 100% preventable with timely Pap / HPV DNA screening ( every 3–5 yrs) + HPV vaccination (*Cervavac* for ages 9–26).\n\nCheck your personalised age-wise India health plan on *Swasth Sakhi*!'
   },
   {
     id: 'young_women',
     audience: 'For Teens & Young Women (15–35)',
     title: 'Tiredness & Irregular Cycles Aren’t "Just Stress"',
     whatsappText:
-      '🌱 *Quick Women’s Wellness Check (India)*\n\n• *59.1%* of teen girls in India have anemia — check *Serum Ferritin* + *Vitamin B12*, not just Hemoglobin!\n• Women are *4–5×* more likely to have Thyroid shifts.\n• Planning a baby soon? Check *Rubella IgG*, *Thalassemia HPLC*, *TSH*, and start *Folic Acid* 3 months ahead.\n\nExplore your free, private checklist on *SwasthSakhi*!'
+      '🌱 *Quick Women’s Wellness Check (India)*\n\n• *59.1%* of teen girls in India have anemia. Check *Serum Ferritin* + *Vitamin B12*, not just Hemoglobin!\n• Women are *4–5×* more likely to have Thyroid shifts.\n• Planning a baby soon? Check *Rubella IgG*, *Thalassemia HPLC*, *TSH*, and start *Folic Acid* 3 months ahead.\n\nExplore your free, private checklist on *Swasth Sakhi*!'
   }
 ];

@@ -1,4 +1,4 @@
-// SwasthSakhi — Ephemeral Zero-Retention Document & Camera Reader ($0)
+// Swasth Sakhi: Ephemeral Zero-Retention Document & Camera Reader ($0)
 // PRIVACY RULE: Uploaded PDFs, photos, and camera captures are NEVER stored anywhere
 // (not on any server, not in localStorage, and not in IndexedDB).
 // Files are read purely in transient memory to extract test numbers or medicine names,

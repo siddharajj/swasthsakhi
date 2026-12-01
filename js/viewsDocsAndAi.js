@@ -1,4 +1,4 @@
-// SwasthSakhi — Ephemeral Report & Prescription Scanner View + Sakhi AI Drawer + Custom Test Modal
+// Swasth Sakhi: Ephemeral Report & Prescription Scanner View + Sakhi AI Drawer + Custom Test Modal
 // Zero-Retention Architecture: Uploaded images/PDFs are extracted in memory and immediately deleted.
 import { MEDICATION_CLASSES } from './medicationsEngine.js';
 import { FREQUENCY_OPTIONS, searchTestsFuzzy, computeDefaultNextDueDate } from './testCatalogSearch.js';
@@ -47,7 +47,7 @@ export function renderReportsAndRxVaultView(profile, uiState) {
       `</div>`
     : `<div class="card" style="text-align:center;padding:24px 18px;">
          <div class="h3">No Extracted Lab Results Yet</div>
-         <p class="body-xs" style="margin-top:4px;">Scan a report above — SwasthSakhi extracts only the test numbers you need and immediately deletes the uploaded file.</p>
+         <p class="body-xs" style="margin-top:4px;">Scan a report above, Swasth Sakhi extracts only the test numbers you need and immediately deletes the uploaded file.</p>
        </div>`;
 
   return `
@@ -77,7 +77,7 @@ export function renderReportsAndRxVaultView(profile, uiState) {
           <span class="badge badge-home">🧪 Lab &amp; Ultrasound Reader</span>
           <h2 class="h2" style="margin-top:6px;">Extract Test Numbers from Report</h2>
           <p class="body-xs" style="margin-top:4px;">
-            Snap a camera photo, pick an image, or select a PDF report — pulls out Hemoglobin, Ferritin, TSH, HbA1c, Vit D/B12, TVS mm, etc., and discards the file immediately.
+            Snap a camera photo, pick an image, or select a PDF report, pulls out Hemoglobin, Ferritin, TSH, HbA1c, Vit D/B12, TVS mm, etc., and discards the file immediately.
           </p>
 
           <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;">
@@ -97,7 +97,7 @@ export function renderReportsAndRxVaultView(profile, uiState) {
           <span class="badge badge-rx">💊 Prescription Reader</span>
           <h2 class="h2" style="margin-top:6px;">Extract Medicines from Prescription</h2>
           <p class="body-xs" style="margin-top:4px;">
-            Photograph or select a prescription PDF so SwasthSakhi identifies active medicines (to tailor nutrient &amp; organ checks) and deletes the prescription image right after.
+            Photograph or select a prescription PDF so Swasth Sakhi identifies active medicines (to tailor nutrient &amp; organ checks) and deletes the prescription image right after.
           </p>
 
           <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;">
@@ -168,7 +168,7 @@ export function renderReportsAndRxVaultView(profile, uiState) {
         }
       </div>
 
-      <!-- Extracted Structured Results Log (Numbers Only — Zero Stored Files) -->
+      <!-- Extracted Structured Results Log (Numbers Only, Zero Stored Files) -->
       <div>
         <div style="margin-bottom:10px;">
           <div class="eyebrow">Extracted Structured Data Only (Files Deleted)</div>
@@ -196,7 +196,7 @@ export function renderAddDoctorTestSheet(searchQuery = '', selectedItem = null) 
       </div>
 
       <p class="body-xs">
-        Search our diagnostic database (typo-tolerant — e.g. try <em>"feritin"</em>, <em>"ca125"</em>, <em>"amh"</em>, <em>"usg stomach"</em>, <em>"2d echo"</em>) or type any custom test name:
+        Search our diagnostic database (typo-tolerant, e.g. try <em>"feritin"</em>, <em>"ca125"</em>, <em>"amh"</em>, <em>"usg stomach"</em>, <em>"2d echo"</em>) or type any custom test name:
       </p>
 
       <div class="field-group">
@@ -385,7 +385,7 @@ export function renderFreeAiSettingsSheet() {
       </div>
 
       <p class="body-xs">
-        SwasthSakhi costs <strong>$0 forever</strong>. It works out of the box with our built-in local companion &amp; OCR, and <strong>never stores uploaded documents</strong>. Optionally add your own <strong>free</strong> Google AI Studio key for 22-language generative chat &amp; handwritten prescription/photo vision.
+        Swasth Sakhi costs <strong>$0 forever</strong>. It works out of the box with our built-in local companion &amp; OCR, and <strong>never stores uploaded documents</strong>. Optionally add your own <strong>free</strong> Google AI Studio key for 22-language generative chat &amp; handwritten prescription/photo vision.
       </p>
 
       <form id="free-ai-settings-form" class="stack" style="gap:12px;">
@@ -393,7 +393,7 @@ export function renderFreeAiSettingsSheet() {
           <label class="field-label" for="ai-provider-select">Assistant Mode</label>
           <select id="ai-provider-select" class="select">
             <option value="local_free" ${cfg.provider === 'local_free' ? 'selected' : ''}>Built-in Local Companion &amp; Browser OCR ($0 • No Key Needed)</option>
-            <option value="gemini_free" ${cfg.provider === 'gemini_free' ? 'selected' : ''}>Google Gemini API — Free Tier ($0 Key from aistudio.google.com)</option>
+            <option value="gemini_free" ${cfg.provider === 'gemini_free' ? 'selected' : ''}>Google Gemini API, Free Tier ($0 Key from aistudio.google.com)</option>
           </select>
         </div>
 

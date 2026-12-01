@@ -1,4 +1,4 @@
-// SwasthSakhi — Multilingual Support Across Indian Languages
+// Swasth Sakhi: Multilingual Support Across Indian Languages
 // Combines instant offline UI translations for major scripts + Google Translate Web Bridge
 // for full-document translation across India's scheduled languages.
 
@@ -30,7 +30,7 @@ export const INDIAN_LANGUAGES = [
 const UI_STRINGS = {
   en: {
     appTagline: 'India Women’s Preventive Health & Care Plan',
-    safetyNotice: 'Educational wellness guide — not medical diagnosis or prescription.',
+    safetyNotice: 'For health awareness only. Not a medical diagnosis or prescription.',
     navPlan: 'Dashboard',
     navChecklist: 'Schedule',
     navVault: 'Scan Report / Rx',
@@ -41,7 +41,7 @@ const UI_STRINGS = {
   },
   hi: {
     appTagline: 'भारतीय महिलाओं का स्वास्थ्य व जांच प्लान',
-    safetyNotice: 'केवल स्वास्थ्य जागरूकता — यह डॉक्टरी सलाह या इलाज नहीं है।',
+    safetyNotice: 'केवल स्वास्थ्य जागरूकता के लिए। यह डॉक्टरी सलाह या इलाज नहीं है।',
     navPlan: 'डैशबोर्ड',
     navChecklist: 'शेड्यूल',
     navVault: 'रिपोर्ट व पर्ची',
@@ -52,9 +52,10 @@ const UI_STRINGS = {
   },
   bn: {
     appTagline: 'ভারতীয় নারীদের স্বাস্থ্য ও স্ক্রিনিং প্ল্যান',
-    safetyNotice: 'স্বাস্থ্য সচেতনতা গাইড — এটি ডাক্তারি পরামর্শ নয়।',
+    safetyNotice: 'স্বাস্থ্য সচেতনতার জন্য। এটি ডাক্তারি পরামর্শ নয়।',
     navPlan: 'হেলথ প্ল্যান',
     navChecklist: 'চেকলিস্ট',
+    navVault: 'রিপোর্ট স্ক্যান',
     navAnalyzer: 'রিপোর্ট বুঝুন',
     navStats: 'তথ্য ও পরিসংখ্যান',
     navProfiles: 'পরিবার',
@@ -62,9 +63,10 @@ const UI_STRINGS = {
   },
   te: {
     appTagline: 'భారతీయ మహిళల ఆరోగ్య & స్క్రీనింగ్ ప్లాన్',
-    safetyNotice: 'ఆరోగ్య అవగాహన మాత్రమే — వైద్య నిర్ధారణ కాదు.',
+    safetyNotice: 'ఆరోగ్య అవగాహన కోసం మాత్రమే. ఇది వైద్య నిర్ధారణ కాదు.',
     navPlan: 'హెల్త్ ప్లాన్',
     navChecklist: 'చెక్‌లిస్ట్',
+    navVault: 'రిపోర్ట్ స్కాన్',
     navAnalyzer: 'రిపోర్ట్ విశ్లేషణ',
     navStats: 'గణాంకాలు',
     navProfiles: 'కుటుంబం',
@@ -72,9 +74,10 @@ const UI_STRINGS = {
   },
   mr: {
     appTagline: 'भारतीय महिलांसाठी आरोग्य व तपासणी प्लॅन',
-    safetyNotice: 'केवळ आरोग्य जनजागृती — हा वैद्यकीय सल्ला नाही.',
+    safetyNotice: 'केवळ आरोग्य जनजागृतीसाठी. हा वैद्यकीय सल्ला नाही.',
     navPlan: 'हेल्थ प्लॅन',
     navChecklist: 'चेकलिस्ट',
+    navVault: 'रिपोर्ट स्कॅन',
     navAnalyzer: 'रिपोर्ट समजून घ्या',
     navStats: 'आकडेवारी',
     navProfiles: 'कुटुंब',
@@ -82,9 +85,10 @@ const UI_STRINGS = {
   },
   ta: {
     appTagline: 'இந்திய பெண்களுக்கான ஆரோக்கிய பரிசோதனை திட்டம்',
-    safetyNotice: 'விழிப்புணர்வு வழிகாட்டி மட்டுமே — மருத்துவ ஆலோசனை அல்ல.',
+    safetyNotice: 'விழிப்புணர்வு வழிகாட்டி மட்டுமே. மருத்துவ ஆலோசனை அல்ல.',
     navPlan: 'நலத் திட்டம்',
     navChecklist: 'பட்டியல்',
+    navVault: 'ரிப்போர்ட் ஸ்கேன்',
     navAnalyzer: 'ரிப்போர்ட்',
     navStats: 'புள்ளிவிவரம்',
     navProfiles: 'குடும்பம்',
@@ -92,9 +96,10 @@ const UI_STRINGS = {
   },
   gu: {
     appTagline: 'ભારતીય મહિલાઓ માટે આરોગ્ય અને તપાસ પ્લાન',
-    safetyNotice: 'માત્ર આરોગ્ય જાગૃતિ — આ તબીબી સલાહ નથી.',
+    safetyNotice: 'માત્ર આરોગ્ય જાગૃતિ માટે. આ તબીબી સલાહ નથી.',
     navPlan: 'હેલ્થ પ્લાન',
     navChecklist: 'ચેકલિસ્ટ',
+    navVault: 'રિપોર્ટ સ્કેન',
     navAnalyzer: 'રિપોર્ટ સમજો',
     navStats: 'આંકડા',
     navProfiles: 'પરિવાર',
@@ -102,9 +107,10 @@ const UI_STRINGS = {
   },
   kn: {
     appTagline: 'ಭಾರತೀಯ ಮಹಿಳೆಯರ ಆರೋಗ್ಯ ತಪಾಸಣಾ ಯೋಜನೆ',
-    safetyNotice: 'ಆರೋಗ್ಯ ಜಾಗೃತಿ ಮಾತ್ರ — ವೈದ್ಯಕೀಯ ಸಲಹೆಯಲ್ಲ.',
+    safetyNotice: 'ಆರೋಗ್ಯ ಜಾಗೃತಿಗಾಗಿ ಮಾತ್ರ. ಇದು ವೈದ್ಯಕೀಯ ಸಲಹೆಯಲ್ಲ.',
     navPlan: 'ಆರೋಗ್ಯ ಯೋಜನೆ',
     navChecklist: 'ಪಟ್ಟಿ',
+    navVault: 'ವರದಿ ಸ್ಕ್ಯಾನ್',
     navAnalyzer: 'ವರದಿ ತಿಳಿಯಿರಿ',
     navStats: 'ಅಂಕಿಅಂಶ',
     navProfiles: 'ಕುಟುಂಬ',
@@ -112,9 +118,10 @@ const UI_STRINGS = {
   },
   ml: {
     appTagline: 'ഇന്ത്യൻ സ്ത്രീകൾക്കായുള്ള ആരോഗ്യ പരിശോധനാ പ്ലാൻ',
-    safetyNotice: 'ആരോഗ്യ അവബോധം മാത്രം — വൈദ്യോപദേശമല്ല.',
+    safetyNotice: 'ആരോഗ്യ അവബോധത്തിന് മാത്രം. ഇത് വൈദ്യോപദേശമല്ല.',
     navPlan: 'ഹെൽത്ത് പ്ലാൻ',
     navChecklist: 'ചെക്ക്‌ലിസ്റ്റ്',
+    navVault: 'റിപ്പോർട്ട് സ്കാൻ',
     navAnalyzer: 'റിപ്പോർട്ട്',
     navStats: 'കണക്കുകൾ',
     navProfiles: 'കുടുംബം',
@@ -122,9 +129,10 @@ const UI_STRINGS = {
   },
   pa: {
     appTagline: 'ਭਾਰਤੀ ਮਹਿਲਾਵਾਂ ਲਈ ਸਿਹਤ ਅਤੇ ਜਾਂਚ ਪਲਾਨ',
-    safetyNotice: 'ਸਿਰਫ਼ ਸਿਹਤ ਜਾਗਰੂਕਤਾ — ਇਹ ਡਾਕਟਰੀ ਸਲਾਹ ਨਹੀਂ ਹੈ।',
+    safetyNotice: 'ਸਿਰਫ਼ ਸਿਹਤ ਜਾਗਰੂਕਤਾ ਲਈ। ਇਹ ਡਾਕਟਰੀ ਸਲਾਹ ਨਹੀਂ ਹੈ।',
     navPlan: 'ਹੈਲਥ ਪਲਾਨ',
     navChecklist: 'ਚੈੱਕਲਿਸਟ',
+    navVault: 'ਰਿਪੋਰਟ ਸਕੈਨ',
     navAnalyzer: 'ਰਿਪੋਰਟ ਸਮਝੋ',
     navStats: 'ਅੰਕੜੇ',
     navProfiles: 'ਪਰਿਵਾਰ',
@@ -142,7 +150,6 @@ export function applyLanguagePreference(langCode) {
   const target = langCode || 'en';
   document.documentElement.lang = target;
 
-  // Drive Google Translate Web Element for full-page translation across all 22 Indian languages
   try {
     if (target === 'en') {
       document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
@@ -162,7 +169,5 @@ export function applyLanguagePreference(langCode) {
         combo.dispatchEvent(new Event('change'));
       }
     }
-  } catch (_) {
-    // Graceful no-op when offline or running in headless unit tests
-  }
+  } catch (_) {}
 }

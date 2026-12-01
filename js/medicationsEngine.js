@@ -1,4 +1,4 @@
-// SwasthSakhi — Prescription Reader & Medication-Aware Tailoring Engine
+// Swasth Sakhi: Prescription Reader & Medication-Aware Tailoring Engine
 // Recognizes common Indian prescription brand names & generic molecules,
 // highlights strictly non-medical nutrient/timing/monitoring considerations,
 // and links relevant monitoring checks into the user's personalised care plan.
@@ -20,7 +20,7 @@ export const MEDICATION_CLASSES = [
     patterns: [/\bmetformin\b/i, /\bglycomet\b/i, /\bglucophage\b/i, /\bobimet\b/i, /\bgluconorm\b/i, /\bistamet\b/i, /\bgalvus\s*met\b/i],
     addedTests: ['hba1c_fbs', 'vit_b12', 'lft_kft'],
     wellnessNote:
-      'Long-term Metformin use can gradually reduce intestinal Vitamin B12 absorption — checking Serum B12 annually helps prevent hidden fatigue or tingling feet.',
+      'Long-term Metformin use can gradually reduce intestinal Vitamin B12 absorption, checking Serum B12 annually helps prevent hidden fatigue or tingling feet.',
     monitoringWhy: 'Adds annual Vitamin B12 + HbA1c + Kidney eGFR monitoring.'
   },
   {
@@ -29,7 +29,7 @@ export const MEDICATION_CLASSES = [
     patterns: [/\bglimepiride\b/i, /\bglimestar\b/i, /\bamaryl\b/i, /\bdapagliflozin\b/i, /\bempagliflozin\b/i, /\bjardiance\b/i, /\bforxiga\b/i, /\bsitagliptin\b/i, /\bjanuvia\b/i, /\bvildagliptin\b/i],
     addedTests: ['hba1c_fbs', 'urine_microalbumin', 'urine_routine', 'lft_kft', 'eye_dental'],
     wellnessNote:
-      'Certain SGLT2 sugar medicines clear excess glucose via urine — good hydration and hygiene help avoid urinary/yeast irritation.',
+      'Certain SGLT2 sugar medicines clear excess glucose via urine, good hydration and hygiene help avoid urinary/yeast irritation.',
     monitoringWhy: 'Adds HbA1c, Urine Routine + Microalbumin (uACR), Kidney panel, and annual Retinal check.'
   },
   {
@@ -56,7 +56,7 @@ export const MEDICATION_CLASSES = [
     patterns: [/\bpan[\s\-]?40\b/i, /\bpantocid\b/i, /\bpantoprazole\b/i, /\bomez\b/i, /\bomeprazole\b/i, /\brazo\b/i, /\brabeprazole\b/i, /\bsompraz\b/i, /\besomeprazole\b/i],
     addedTests: ['vit_b12', 'cbc_ferritin', 'dexa_bone'],
     wellnessNote:
-      'Stomach acid helps unlock Vitamin B12, Iron, Magnesium, and Calcium from food — long-term daily PPI use makes checking these stores with your doctor helpful.',
+      'Stomach acid helps unlock Vitamin B12, Iron, Magnesium, and Calcium from food, long-term daily PPI use makes checking these stores with your doctor helpful.',
     monitoringWhy: 'Flags Vitamin B12, Ferritin, and bone health (DEXA if midlife+) review.'
   },
   {

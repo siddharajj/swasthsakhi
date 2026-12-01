@@ -450,12 +450,12 @@ body > .skiptranslate,
 }
 
 .hero-headline {
-  font-size: clamp(1.48rem, 5.2vw, 2.5rem);
+  font-size: clamp(1.48rem, 5.2vw, 2.45rem);
   font-weight: 850;
   line-height: 1.17;
   letter-spacing: -0.025em;
   color: var(--plum-900);
-  margin-top: 10px;
+  margin-top: 0;
   overflow-wrap: break-word;
 }
 

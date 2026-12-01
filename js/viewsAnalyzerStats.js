@@ -1,4 +1,4 @@
-// SwasthSakhi — Responsive Lab Analyzer & India Women's Health Data/Awareness Hub
+// Swasth Sakhi: Responsive Lab Analyzer & India Women's Health Data/Awareness Hub
 import { BIOMARKERS_SPEC, analyzeReportValues } from './analyzerEngine.js';
 import {
   HERO_STATS,
@@ -196,7 +196,7 @@ export function renderLabAnalyzerView(profile, draftValues, uiState) {
               </button>
             </div>
             <p class="body-xs" style="color:#92400e;margin-top:3px;">
-              SwasthSakhi does not diagnose or prescribe. Carry these tailored questions to make your clinic visit count:
+              Swasth Sakhi does not diagnose or prescribe. Carry these tailored questions to make your clinic visit count:
             </p>
             <ul style="margin-top:8px;padding-left:18px;display:flex;flex-direction:column;gap:5px;font-size:0.8rem;color:#451a03;">
               ${analysis.doctorQuestions.map((q) => `<li>${escapeHtml(q)}</li>`).join('')}
@@ -285,7 +285,7 @@ export function renderStatsAwarenessView() {
         <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.07em;opacity:0.9;">Evidence &amp; Public Health Awareness Hub</div>
         <h1 style="font-size:1.45rem;font-weight:900;margin-top:3px;">India’s Women’s Health &amp; Cancer Screening Gap</h1>
         <p style="font-size:0.86rem;opacity:0.94;margin-top:6px;max-width:860px;">
-          Grounded in India’s National Family Health Survey (NFHS-5), ICMR, FOGSI &amp; Indian Menopause Society research — showing why proactive awareness and life-stage screening across Indian households saves lives.
+          Grounded in India’s National Family Health Survey (NFHS-5), ICMR, FOGSI &amp; Indian Menopause Society research, showing why proactive awareness and life-stage screening across Indian households saves lives.
         </p>
       </div>
 
@@ -319,7 +319,7 @@ export function renderStatsAwarenessView() {
             <div class="eyebrow">Why Generic Western Apps Miss the Mark</div>
             <div class="h3" style="margin-bottom:6px;">Earlier Menopause &amp; Bone Loss Timeline in India</div>
             <p class="body-xs" style="margin-bottom:12px;">
-              Indian women reach menopause at ~46.2 years on average — 5 years earlier than Western 51–52 yr defaults — causing osteoporotic fractures 10–20 years sooner.
+              Indian women reach menopause at ~46.2 years on average, 5 years earlier than Western 51–52 yr defaults, causing osteoporotic fractures 10–20 years sooner.
             </p>
             ${svgMenopauseShift}
           </div>
@@ -379,7 +379,7 @@ export function renderStatsAwarenessView() {
         <div class="card">
           <div class="eyebrow">Regional Disparity (NFHS-5 Women 30–49)</div>
           <div class="h3" style="margin-bottom:4px;">Cervical Screening Across Indian States</div>
-          <p class="body-xs" style="margin-bottom:8px;">Even in higher-literacy states, ~90% of women remain unscreened — showing this is both an urban and rural awareness gap.</p>
+          <p class="body-xs" style="margin-bottom:8px;">Even in higher-literacy states, ~90% of women remain unscreened, showing this is both an urban and rural awareness gap.</p>
           ${stateRowsHtml}
         </div>
 

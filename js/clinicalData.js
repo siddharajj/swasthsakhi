@@ -1,6 +1,6 @@
-// SwasthSakhi — India-Focused Life-Stage Preventive Screening & Condition Engine
+// Swasth Sakhi: India-Focused Life-Stage Preventive Screening & Condition Engine
 // Grounded in FOGSI, ICMR, NP-NCD (MoHFW), Indian Menopause Society (IMS) & WHO educational frameworks.
-// Strictly non-medical educational health literacy — not a substitute for clinical diagnosis.
+// Strictly non-medical educational health literacy: not a substitute for clinical diagnosis.
 
 import { getMedicationInsightsForProfile } from './medicationsEngine.js';
 
@@ -40,7 +40,7 @@ export const LIFE_PHASES = [
       {
         symptom: 'Bleeding after intercourse (post-coital spotting) or bleeding between periods',
         why: 'Can arise from cervical polyps, infection, ectropion, or early cervical dysplasia.',
-        action: 'Do not wait for your next routine check — see a Gynecologist for a speculum exam & Pap/HPV test.'
+        action: 'Do not wait for your next routine check, see a Gynecologist for a speculum exam & Pap/HPV test.'
       },
       {
         symptom: 'New painless breast lump, skin dimpling, or bloody/clear unilateral nipple discharge',
@@ -61,7 +61,7 @@ export const LIFE_PHASES = [
     shortLabel: 'Pre-Pregnancy',
     icon: '🕊️',
     summary: 'Optimising iron, folate, thyroid, immunity (Rubella), and genetic carrier screening before conception.',
-    indiaInsight: 'India has high carrier rates for Beta-Thalassemia trait (3–4% nationally) and subclinical hypothyroidism — checking both BEFORE pregnancy prevents avoidable complications.',
+    indiaInsight: 'India has high carrier rates for Beta-Thalassemia trait (3–4% nationally) and subclinical hypothyroidism, checking both BEFORE pregnancy prevents avoidable complications.',
     baselineTests: ['cbc_ferritin', 'hplc_thalassemia', 'rubella_igg', 'blood_group_rh', 'tsh_screen', 'hba1c_fbs', 'vit_d', 'vit_b12', 'sti_viral_panel', 'folate_prep'],
     redFlags: [
       {
@@ -94,7 +94,7 @@ export const LIFE_PHASES = [
       {
         symptom: 'Any vaginal bleeding, fluid leaking, or noticeable drop in baby’s movements (after 24–28 wks)',
         why: 'Requires immediate fetal heart rate and placental evaluation.',
-        action: 'Go directly to your maternity hospital — never wait overnight.'
+        action: 'Go directly to your maternity hospital. Never wait overnight.'
       }
     ]
   },
@@ -116,7 +116,7 @@ export const LIFE_PHASES = [
       {
         symptom: 'Persistent tearfulness, severe anxiety, inability to sleep even when baby sleeps, or feeling detached >2 weeks',
         why: 'Baby blues fade within 10–14 days; lasting symptoms point to Postpartum Depression/Anxiety (~22% prevalence in Indian studies).',
-        action: 'Speak openly with your OB-GYN or a maternal mental health counselor — it is biological and highly treatable.'
+        action: 'Speak openly with your OB-GYN or a maternal mental health counselor, it is biological and highly treatable.'
       }
     ]
   },
@@ -127,12 +127,12 @@ export const LIFE_PHASES = [
     shortLabel: 'Perimenopause',
     icon: '🌗',
     summary: 'Navigating fluctuating estrogen, changing cycle lengths, hidden iron loss, rising cholesterol, breast & cervical checks.',
-    indiaInsight: 'Because average Indian menopause is ~46.2 years (4–5 years earlier than Western charts), perimenopause often begins in the late 30s or early 40s — frequently mislabelled as "stress" or ignored.',
+    indiaInsight: 'Because average Indian menopause is ~46.2 years (4–5 years earlier than Western charts), perimenopause often begins in the late 30s or early 40s, frequently mislabelled as "stress" or ignored.',
     baselineTests: ['cbc_ferritin', 'tsh_screen', 'hba1c_fbs', 'lipid_profile', 'lft_kft', 'vit_d', 'vit_b12', 'mammogram_breast', 'cervical_screen', 'pelvic_tvs_usg'],
     redFlags: [
       {
         symptom: 'Flooding periods, cycles closer than 21 days, bleeding >7 days, or spotting between cycles',
-        why: 'Not all erratic perimenopausal bleeding is "normal transition" — fibroids, adenomyosis, polyps, or endometrial hyperplasia must be ruled out.',
+        why: 'Not all erratic perimenopausal bleeding is "normal transition", fibroids, adenomyosis, polyps, or endometrial hyperplasia must be ruled out.',
         action: 'See a Gynecologist for a Transvaginal Ultrasound (TVS) & CBC/Ferritin check before taking over-the-counter remedies.'
       },
       {
@@ -172,12 +172,12 @@ export const LIFE_PHASES = [
       {
         symptom: 'Even a single drop of post-menopausal spotting, pinkish wipe, or watery blood-tinged discharge',
         why: 'Can indicate endometrial thickening/hyperplasia, benign polyps, vaginal atrophy, or early endometrial/cervical malignancy.',
-        action: 'Prompt Gynecologist evaluation + Transvaginal Ultrasound (TVS checking ≤4 mm endometrial cutoff) — early evaluation brings huge peace of mind.'
+        action: 'Prompt Gynecologist evaluation + Transvaginal Ultrasound (TVS checking ≤4 mm endometrial cutoff), early evaluation brings huge peace of mind.'
       },
       {
         symptom: 'Jaw/back/upper-stomach discomfort, unusual breathlessness on stairs, or sudden sweating',
         why: 'Women’s cardiac symptoms after menopause are often atypical (not classic crushing left chest pain) and misattributed to gastritis.',
-        action: 'Seek immediate ECG & cardiac evaluation — never self-treat new exertional discomfort as acidity.'
+        action: 'Seek immediate ECG & cardiac evaluation. Never self-treat new exertional discomfort as acidity.'
       },
       {
         symptom: 'Recurrent burning urination or frequent UTIs (>2 in 6 months)',
@@ -216,7 +216,7 @@ export const CONDITIONS_CATALOG = [
     label: 'PCOS / Irregular Periods',
     localHint: 'हॉर्मोनल असंतुलन / अनियमित पीरियड्स',
     addedTests: ['fasting_insulin', 'hormone_panel_pcos', 'hba1c_fbs', 'lipid_profile', 'pelvic_tvs_usg'],
-    careNote: 'South Asian PCOS carries strong insulin-resistance risk — tracking Fasting Insulin + HbA1c + Lipids matters just as much as ovarian ultrasound.'
+    careNote: 'South Asian PCOS carries strong insulin-resistance risk, tracking Fasting Insulin + HbA1c + Lipids matters just as much as ovarian ultrasound.'
   },
   {
     id: 'thyroid',
@@ -337,7 +337,7 @@ export const TESTS_MASTER = {
     frequency: 'Every 12 months from age 30 (every 3–6 mos if pre-diabetic/PCOS)',
     timelineSlot: 'Month 1 • Morning Home Blood Draw',
     inrRange: '₹450 – ₹750',
-    whereInIndia: 'Direct home collection or walk-in pathology lab — no prescription required.',
+    whereInIndia: 'Direct home collection or walk-in pathology lab. No prescription required.',
     whyItMatters: 'South Asian women develop insulin resistance at lower body weights (BMI ≥ 23), surging sharply in PCOS, post-GDM, and post-menopause.',
     prepNote: '8–10 hours overnight water-only fast required for Fasting Glucose (HbA1c itself is unaffected by one meal, so bundling in the morning covers both).'
   },
@@ -352,7 +352,7 @@ export const TESTS_MASTER = {
     timelineSlot: 'Month 1 • Morning Home Blood Draw',
     inrRange: '₹650 – ₹950',
     whereInIndia: 'Direct walk-in or home sample collection via major NABL path labs.',
-    whyItMatters: 'Catches elevated insulin years before blood sugar or HbA1c turns abnormal — very common in Indian PCOS phenotypes.',
+    whyItMatters: 'Catches elevated insulin years before blood sugar or HbA1c turns abnormal, very common in Indian PCOS phenotypes.',
     prepNote: 'Strict 10–12 hour overnight water-only fast.'
   },
   lipid_profile: {
@@ -365,7 +365,7 @@ export const TESTS_MASTER = {
     frequency: 'Every 12 months (essential from perimenopause onwards)',
     timelineSlot: 'Month 1 • Morning Home Blood Draw',
     inrRange: '₹450 – ₹800',
-    whereInIndia: 'Direct home sample collection or walk-in path lab — no GP note needed.',
+    whereInIndia: 'Direct home sample collection or walk-in path lab. No GP note needed.',
     whyItMatters: 'South Asians often have high Triglycerides + low protective HDL, and LDL cholesterol rises steeply when estrogen drops in the 40s.',
     prepNote: '10–12 hour overnight water-only fast gives the cleanest Triglyceride reading.'
   },
@@ -561,7 +561,7 @@ export const TESTS_MASTER = {
     frequency: 'Pap every 3 yrs (21–29); HPV DNA every 5 yrs (30–65)',
     timelineSlot: 'Month 2 • Women’s Clinic / Self-Sample',
     inrRange: '₹800 – ₹2,800',
-    whereInIndia: 'Option 1: Any Gynecologist clinic or diagnostic flagship center (Lal PathLabs/Metropolis/Apollo women’s centers) — no prior referral needed at clinic. Option 2: Private At-Home HPV DNA Self-Sampling vaginal swab kits now available in India for women hesitant about pelvic exams!',
+    whereInIndia: 'Option 1: Any Gynecologist clinic or diagnostic flagship center (Lal PathLabs/Metropolis/Apollo women’s centers). No prior referral needed at clinic. Option 2: Private At-Home HPV DNA Self-Sampling vaginal swab kits now available in India for women hesitant about pelvic exams!',
     whyItMatters: 'Only 1.9% of Indian women are screened, yet catching pre-cancerous cervical cell changes makes cervical cancer nearly 100% preventable.',
     prepNote: 'Schedule 5+ days after your period ends; avoid vaginal creams, douching, or intercourse for 48 hours prior.'
   },
@@ -716,7 +716,7 @@ export const TESTS_MASTER = {
     timelineSlot: '3 Months Pre-Conception',
     inrRange: '₹500 – ₹1,000 (Pre-conception consult)',
     whereInIndia: 'OB-GYN clinic (also review any acne retinoids, BP, or thyroid meds for pregnancy safety).',
-    whyItMatters: 'Neural tube closes in the first 28 days of pregnancy — often before a missed period test turns positive.',
+    whyItMatters: 'Neural tube closes in the first 28 days of pregnancy, often before a missed period test turns positive.',
     prepNote: 'Bring a list of all current supplements, skin creams, and prescription medicines.'
   },
   ppd_wellbeing: {
@@ -731,7 +731,7 @@ export const TESTS_MASTER = {
     inrRange: '₹0 (Self-reflection + OB-GYN discussion)',
     whereInIndia: 'At home + discuss openly at 6-week OB-GYN or pediatrician visit (Tele-MANAS 14416 is also free 24×7 across India).',
     whyItMatters: 'Around 1 in 5 new mothers in India experience postpartum depression or anxiety, often hidden behind family pressure.',
-    prepNote: 'Share honestly how *you* are feeling, sleeping, and coping — maternal health includes mind and body.'
+    prepNote: 'Share honestly how *you* are feeling, sleeping, and coping, maternal health includes mind and body.'
   },
   pelvic_floor_check: {
     id: 'pelvic_floor_check',
@@ -794,7 +794,7 @@ export const ACCESS_TIERS_META = {
     label: 'Doctor Prescription Mandatory (Legal / Specialist)',
     shortBadge: '📋 Doctor Rx Mandatory',
     badgeClass: 'badge-rx',
-    explain: 'Requires a registered doctor/OB-GYN consultation or written prescription — including all pregnancy ultrasounds regulated under India’s PC-PNDT Act (Form F + Photo ID).'
+    explain: 'Requires a registered doctor/OB-GYN consultation or written prescription, including all pregnancy ultrasounds regulated under India’s PC-PNDT Act (Form F + Photo ID).'
   }
 };
 
@@ -900,13 +900,13 @@ export function buildPersonalizedPlan(profile) {
   if (obs.includes('gdm')) {
     testIds.add('hba1c_fbs');
     testIds.add('lipid_profile');
-    clinicalTailorNotes.push('Past Gestational Diabetes (GDM) carries ~50% future Type 2 Diabetes risk — annual HbA1c prioritized.');
+    clinicalTailorNotes.push('Past Gestational Diabetes (GDM) carries ~50% future Type 2 Diabetes risk, annual HbA1c prioritized.');
   }
   if (obs.includes('preeclampsia')) {
     testIds.add('bp_cardiac');
     testIds.add('urine_microalbumin');
     testIds.add('lipid_profile');
-    clinicalTailorNotes.push('Past pregnancy high BP (Pre-eclampsia) doubles long-term vascular risk — BP, ECG & Kidney uACR added.');
+    clinicalTailorNotes.push('Past pregnancy high BP (Pre-eclampsia) doubles long-term vascular risk, BP, ECG & Kidney uACR added.');
   }
   if (obs.includes('multiparity') && age >= 42 && profile.phase !== 'pregnancy') {
     testIds.add('dexa_bone');
@@ -937,11 +937,11 @@ export function buildPersonalizedPlan(profile) {
   }
   if (mh.lastPap === 'never' && age >= 25 && age <= 65 && profile.phase !== 'pregnancy') {
     testIds.add('cervical_screen');
-    clinicalTailorNotes.push('No prior cervical screen recorded — Pap smear / HPV DNA check highlighted.');
+    clinicalTailorNotes.push('No prior cervical screen recorded, Pap smear / HPV DNA check highlighted.');
   }
   if (mh.tobaccoBetel) {
     testIds.add('eye_dental');
-    clinicalTailorNotes.push('Tobacco/betel exposure noted — annual Oral Cavity & Cardiovascular checks emphasized.');
+    clinicalTailorNotes.push('Tobacco/betel exposure noted, annual Oral Cavity & Cardiovascular checks emphasized.');
   }
 
   // Overlay Medication-Triggered Monitoring

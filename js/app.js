@@ -191,6 +191,9 @@ function openSheet(innerHtml) {
   if (!backdrop) return;
   backdrop.innerHTML = `<div class="bottom-sheet">${innerHtml}</div>`;
   backdrop.hidden = false;
+  if (state.prefs.lang && state.prefs.lang !== 'en') {
+    applyLanguagePreference(state.prefs.lang, { forceRetranslate: true });
+  }
 }
 
 function closeSheet() {
@@ -452,36 +455,33 @@ function renderViewport() {
   if (state.mode === 'landing') {
     viewport.innerHTML = renderLandingPageView(state.heroFactIdx);
     scheduleReducedMotionHeroFallback();
-    return;
-  }
-
-  if (state.mode === 'onboarding') {
+  } else if (state.mode === 'onboarding') {
     viewport.innerHTML = renderOnboardingWizardView(state.wizard);
-    return;
-  }
-
-  const profile = getActiveProfile();
-  if (!profile) {
-    state.mode = 'landing';
-    viewport.innerHTML = renderLandingPageView(state.heroFactIdx);
-    scheduleReducedMotionHeroFallback();
-    return;
-  }
-
-  if (state.activeTab === 'plan') {
-    viewport.innerHTML = renderCareDashboardView(profile, state);
-  } else if (state.activeTab === 'checklist') {
-    viewport.innerHTML = renderChecklistTimelineView(profile, state);
-  } else if (state.activeTab === 'vault_docs') {
-    viewport.innerHTML = renderReportsAndRxVaultView(profile, state);
-  } else if (state.activeTab === 'analyzer') {
-    if (!state.draftLabValues) {
-      const firstRep = (profile.labReports || [])[0];
-      state.draftLabValues = firstRep ? { ...firstRep.values } : {};
+  } else {
+    const profile = getActiveProfile();
+    if (!profile) {
+      state.mode = 'landing';
+      viewport.innerHTML = renderLandingPageView(state.heroFactIdx);
+      scheduleReducedMotionHeroFallback();
+    } else if (state.activeTab === 'plan') {
+      viewport.innerHTML = renderCareDashboardView(profile, state);
+    } else if (state.activeTab === 'checklist') {
+      viewport.innerHTML = renderChecklistTimelineView(profile, state);
+    } else if (state.activeTab === 'vault_docs') {
+      viewport.innerHTML = renderReportsAndRxVaultView(profile, state);
+    } else if (state.activeTab === 'analyzer') {
+      if (!state.draftLabValues) {
+        const firstRep = (profile.labReports || [])[0];
+        state.draftLabValues = firstRep ? { ...firstRep.values } : {};
+      }
+      viewport.innerHTML = renderLabAnalyzerView(profile, state.draftLabValues, state);
+    } else if (state.activeTab === 'stats') {
+      viewport.innerHTML = renderStatsAwarenessView();
     }
-    viewport.innerHTML = renderLabAnalyzerView(profile, state.draftLabValues, state);
-  } else if (state.activeTab === 'stats') {
-    viewport.innerHTML = renderStatsAwarenessView();
+  }
+
+  if (state.prefs.lang && state.prefs.lang !== 'en') {
+    applyLanguagePreference(state.prefs.lang, { forceRetranslate: true });
   }
 }
 
@@ -490,9 +490,6 @@ function renderAll(scrollTop = false) {
   renderViewport();
   if (scrollTop) {
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-  if (state.prefs.lang && state.prefs.lang !== 'en') {
-    applyLanguagePreference(state.prefs.lang);
   }
 }
 

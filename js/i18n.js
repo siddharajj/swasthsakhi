@@ -146,12 +146,44 @@ export function tUI(langCode, key) {
 }
 
 let translateScriptLoaded = false;
+let pendingTargetLang = 'en';
+let comboPollTimer = null;
+let retranslateDebounceTimer = null;
+
+function triggerTranslateCombo(target, forceDispatch = false) {
+  const combo = document.querySelector('#google_translate_element select.goog-te-combo');
+  if (!combo) return false;
+  if (combo.value !== target || forceDispatch) {
+    combo.value = target;
+    combo.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  return true;
+}
+
+function waitAndTriggerCombo(target, forceDispatch = false) {
+  clearInterval(comboPollTimer);
+  if (triggerTranslateCombo(target, forceDispatch)) return;
+
+  let attempts = 0;
+  comboPollTimer = setInterval(() => {
+    attempts += 1;
+    if (pendingTargetLang === 'en' || attempts > 50) {
+      clearInterval(comboPollTimer);
+      comboPollTimer = null;
+      return;
+    }
+    if (triggerTranslateCombo(pendingTargetLang, true)) {
+      clearInterval(comboPollTimer);
+      comboPollTimer = null;
+    }
+  }, 120);
+}
 
 function ensureGoogleTranslateLoaded() {
   if (typeof document === 'undefined' || translateScriptLoaded) return;
   translateScriptLoaded = true;
   window.googleTranslateElementInit = function () {
-    if (window.google && window.google.translate) {
+    if (window.google && window.google.translate && window.google.translate.TranslateElement) {
       new window.google.translate.TranslateElement(
         {
           pageLanguage: 'en',
@@ -160,38 +192,59 @@ function ensureGoogleTranslateLoaded() {
         },
         'google_translate_element'
       );
+      if (pendingTargetLang && pendingTargetLang !== 'en') {
+        waitAndTriggerCombo(pendingTargetLang, true);
+      }
     }
   };
   const s = document.createElement('script');
   s.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
   s.async = true;
   s.defer = true;
+  s.onerror = () => {
+    translateScriptLoaded = false;
+  };
   document.head.appendChild(s);
 }
 
-export function applyLanguagePreference(langCode) {
+export function applyLanguagePreference(langCode, { forceRetranslate = false } = {}) {
   if (typeof document === 'undefined') return;
   const target = langCode || 'en';
+  pendingTargetLang = target;
   document.documentElement.lang = target;
 
   try {
     if (target === 'en') {
+      clearInterval(comboPollTimer);
+      clearTimeout(retranslateDebounceTimer);
       document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; SameSite=Lax';
       document.cookie = `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=${window.location.hostname}; SameSite=Lax`;
+      const combo = document.querySelector('#google_translate_element select.goog-te-combo');
       const isTranslatedDom =
         document.documentElement.classList.contains('translated-ltr') ||
-        document.documentElement.classList.contains('translated-rtl');
+        document.documentElement.classList.contains('translated-rtl') ||
+        Boolean(combo && combo.value && combo.value !== 'en');
       if (isTranslatedDom) {
+        if (combo) {
+          combo.value = 'en';
+          combo.dispatchEvent(new Event('change', { bubbles: true }));
+        }
         window.location.reload();
         return;
       }
     } else {
-      document.cookie = `googtrans=/en/${encodeURIComponent(target)}; path=/; SameSite=Lax`;
+      const encoded = encodeURIComponent(target);
+      document.cookie = `googtrans=/en/${encoded}; path=/; SameSite=Lax`;
       ensureGoogleTranslateLoaded();
-      const combo = document.querySelector('#google_translate_element select.goog-te-combo');
-      if (combo && combo.value !== target) {
-        combo.value = target;
-        combo.dispatchEvent(new Event('change'));
+      if (forceRetranslate) {
+        clearTimeout(retranslateDebounceTimer);
+        retranslateDebounceTimer = setTimeout(() => {
+          if (pendingTargetLang !== 'en') {
+            waitAndTriggerCombo(pendingTargetLang, true);
+          }
+        }, 90);
+      } else {
+        waitAndTriggerCombo(target, true);
       }
     }
   } catch (_) {}

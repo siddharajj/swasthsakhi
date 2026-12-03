@@ -72,8 +72,19 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Suppress Google Translate chrome while allowing full DOM translation */
-.sr-only-translate,
+/* Keep #google_translate_element mounted off-screen (NOT display:none) so TranslateElement initializes reliably */
+.sr-only-translate {
+  position: fixed !important;
+  left: -9999px !important;
+  top: 0 !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Suppress Google Translate banner chrome while allowing full DOM translation */
 .goog-te-banner-frame.skiptranslate,
 iframe.goog-te-banner-frame,
 iframe.VIpgJd-ZVi9od-ORHb-OEVmcd,
@@ -587,28 +598,26 @@ body > .skiptranslate,
   grid-area: 1 / 1;
   min-width: 0;
   opacity: 0;
-  visibility: hidden;
   transform: translateY(12px);
   filter: blur(4px);
   pointer-events: none;
+  user-select: none;
   transition:
     opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1),
     transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-    filter 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-    visibility 0s linear 0.42s;
+    filter 0.42s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .hero-fact-slide.is-active {
   opacity: 1;
-  visibility: visible;
   transform: translateY(0);
   filter: blur(0);
   pointer-events: auto;
+  user-select: auto;
   transition:
     opacity 0.54s cubic-bezier(0.22, 1, 0.36, 1) 0.05s,
     transform 0.54s cubic-bezier(0.22, 1, 0.36, 1) 0.05s,
-    filter 0.54s cubic-bezier(0.22, 1, 0.36, 1) 0.05s,
-    visibility 0s linear 0s;
+    filter 0.54s cubic-bezier(0.22, 1, 0.36, 1) 0.05s;
 }
 
 .hero-slide-meta {

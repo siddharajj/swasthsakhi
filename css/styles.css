@@ -450,7 +450,7 @@ body > .skiptranslate,
 }
 
 .hero-headline {
-  font-size: clamp(1.48rem, 5.2vw, 2.45rem);
+  font-size: clamp(1.42rem, 4.8vw, 2.32rem);
   font-weight: 850;
   line-height: 1.17;
   letter-spacing: -0.025em;
@@ -460,11 +460,194 @@ body > .skiptranslate,
 }
 
 .hero-lead {
-  font-size: 0.95rem;
+  font-size: 0.94rem;
   color: var(--text-secondary);
-  margin-top: 12px;
-  max-width: 540px;
-  line-height: 1.58;
+  margin-top: 10px;
+  max-width: 550px;
+  line-height: 1.56;
+}
+
+/* Modern Editorial Hero Fact Carousel (Zero Layout Shift + GPU Blur-Glide + Story Progress Bars) */
+.hero-fact-rotator {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.hero-rotator-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hero-seg-group {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  flex: 1;
+}
+
+.hero-seg-btn {
+  background: none;
+  border: none;
+  padding: 7px 0;
+  cursor: pointer;
+  display: block;
+  width: 100%;
+}
+
+.hero-seg-track {
+  display: block;
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: #f1dce2;
+  overflow: hidden;
+  position: relative;
+}
+
+.hero-seg-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--plum-800), var(--rose-600));
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+.hero-seg-btn.is-past .hero-seg-fill {
+  transform: scaleX(1);
+  opacity: 0.42;
+}
+
+.hero-seg-btn.is-active .hero-seg-fill {
+  animation: heroSegProgress 5.6s linear forwards;
+}
+
+.hero-fact-rotator:hover .hero-seg-btn.is-active .hero-seg-fill,
+.hero-fact-rotator:focus-within .hero-seg-btn.is-active .hero-seg-fill {
+  animation-play-state: paused;
+}
+
+@keyframes heroSegProgress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.hero-nav-Cluster {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.hero-slide-counter {
+  font-size: 0.72rem;
+  font-weight: 750;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  min-width: 28px;
+  text-align: center;
+}
+
+.hero-arrow-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  border: 1px solid var(--border-soft);
+  background: var(--bg-canvas);
+  color: var(--plum-800);
+  font-size: 0.9rem;
+  font-weight: 800;
+  line-height: 1;
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.hero-arrow-btn:hover {
+  background: var(--rose-50);
+  border-color: var(--plum-700);
+}
+
+.hero-slides-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+
+.hero-fact-slide {
+  grid-area: 1 / 1;
+  min-width: 0;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px);
+  filter: blur(4px);
+  pointer-events: none;
+  transition:
+    opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0.42s;
+}
+
+.hero-fact-slide.is-active {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  filter: blur(0);
+  pointer-events: auto;
+  transition:
+    opacity 0.54s cubic-bezier(0.22, 1, 0.36, 1) 0.05s,
+    transform 0.54s cubic-bezier(0.22, 1, 0.36, 1) 0.05s,
+    filter 0.54s cubic-bezier(0.22, 1, 0.36, 1) 0.05s,
+    visibility 0s linear 0s;
+}
+
+.hero-slide-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.hero-slide-kicker {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--plum-700);
+}
+
+.hero-slide-pill {
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--rose-50);
+  color: var(--plum-800);
+  border: 1px solid #f8d0da;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-fact-slide,
+  .hero-fact-slide.is-active {
+    transform: none;
+    filter: none;
+    transition: opacity 0.2s ease;
+  }
+  .hero-seg-btn.is-active .hero-seg-fill {
+    animation: none;
+    transform: scaleX(1);
+  }
 }
 
 .hero-cta-row {

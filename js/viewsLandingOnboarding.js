@@ -1,10 +1,47 @@
 // Swasth Sakhi: First-Page Story + 4-Step Clinical Profile Questionnaire
 import { LIFE_PHASES, CONDITIONS_CATALOG } from './clinicalData.js';
 import { MEDICATION_CLASSES } from './medicationsEngine.js';
-import { HERO_STATS, SCREENING_GAP_BARS } from './statsData.js';
+import { HERO_ROTATING_FACTS, HERO_STATS, SCREENING_GAP_BARS } from './statsData.js';
 import { escapeHtml } from './viewsPlan.js';
 
-export function renderLandingPageView() {
+export function renderLandingPageView(activeFactIdx = 0) {
+  const totalFacts = HERO_ROTATING_FACTS.length;
+  const safeIdx = ((Number(activeFactIdx) || 0) % totalFacts + totalFacts) % totalFacts;
+
+  const segButtonsHtml = HERO_ROTATING_FACTS.map((f, idx) => {
+    const stateCls = idx === safeIdx ? 'is-active' : idx < safeIdx ? 'is-past' : '';
+    return `
+      <button
+        type="button"
+        class="hero-seg-btn ${stateCls}"
+        data-action="pick-hero-fact"
+        data-fact-idx="${idx}"
+        aria-label="Show fact ${idx + 1}: ${escapeHtml(f.statPill)}"
+      >
+        <span class="hero-seg-track"><span class="hero-seg-fill"></span></span>
+      </button>
+    `;
+  }).join('');
+
+  const slidesHtml = HERO_ROTATING_FACTS.map((f, idx) => {
+    const isActive = idx === safeIdx;
+    const headingTag = idx === 0 ? 'h1' : 'div';
+    const headingRole = idx === 0 ? '' : ' role="heading" aria-level="1"';
+    return `
+      <div class="hero-fact-slide ${isActive ? 'is-active' : ''}" data-slide-idx="${idx}" aria-hidden="${isActive ? 'false' : 'true'}">
+        <div class="hero-slide-meta">
+          <span class="hero-slide-kicker">${escapeHtml(f.kicker)}</span>
+          <span class="hero-slide-pill">${escapeHtml(f.statPill)}</span>
+        </div>
+        <${headingTag} class="hero-headline"${headingRole}>
+          ${escapeHtml(f.headline)}
+        </${headingTag}>
+        <p class="hero-lead">
+          ${escapeHtml(f.sublead)}
+        </p>
+      </div>
+    `;
+  }).join('');
   const gapBarsHtml = SCREENING_GAP_BARS.map(
     (item) => `
       <div style="margin-top:12px;">
@@ -24,13 +61,24 @@ export function renderLandingPageView() {
       <!-- HERO SECTION -->
       <section class="landing-hero">
         <div>
-          <h1 class="hero-headline">
-            98% of women in India have never had a routine cervical screen. Don’t wait for a scare to start.
-          </h1>
-          <p class="hero-lead">
-            In most Indian homes, mothers, wives, and daughters put everyone else's health first. Silent anemia, thyroid changes, bone loss, or unexpected post-menopausal bleeding often get checked only when they become urgent.
-          </p>
-          <p class="body-sm" style="margin-top:10px;font-weight:650;color:var(--plum-900);">
+          <div class="hero-fact-rotator" id="hero-fact-rotator" aria-roledescription="carousel" aria-label="Key Indian women's preventive health facts">
+            <div class="hero-rotator-controls">
+              <div class="hero-seg-group" role="tablist" aria-label="Choose health fact">
+                ${segButtonsHtml}
+              </div>
+              <div class="hero-nav-Cluster">
+                <button type="button" class="hero-arrow-btn" data-action="prev-hero-fact" aria-label="Previous fact">‹</button>
+                <span class="hero-slide-counter" id="hero-slide-counter">${safeIdx + 1}/${totalFacts}</span>
+                <button type="button" class="hero-arrow-btn" data-action="next-hero-fact" aria-label="Next fact">›</button>
+              </div>
+            </div>
+
+            <div class="hero-slides-stage" aria-live="polite">
+              ${slidesHtml}
+            </div>
+          </div>
+
+          <p class="body-sm" style="margin-top:12px;font-weight:650;color:var(--plum-900);">
             Swasth Sakhi brings scattered lab tests, prescriptions, and age-wise checkups into one clear, private care plan for yourself or the women in your family.
           </p>
           <div class="hero-cta-row">

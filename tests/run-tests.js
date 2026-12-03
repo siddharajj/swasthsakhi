@@ -5,9 +5,9 @@ import { extractMedicationsFromText } from '../js/medicationsEngine.js';
 import { generateSakhiReply } from '../js/sakhiAi.js';
 import { INDIAN_LANGUAGES, tUI } from '../js/i18n.js';
 import { generateThreeWordKey, normalizeThreeWordKey } from '../js/vault.js';
-import { HERO_STATS, SCREENING_GAP_BARS } from '../js/statsData.js';
+import { HERO_ROTATING_FACTS, HERO_STATS, SCREENING_GAP_BARS } from '../js/statsData.js';
 import { escapeHtml } from '../js/viewsPlan.js';
-import { renderOnboardingWizardView } from '../js/viewsLandingOnboarding.js';
+import { renderLandingPageView, renderOnboardingWizardView } from '../js/viewsLandingOnboarding.js';
 import {
   clampString,
   sanitizeSafeId,
@@ -180,6 +180,10 @@ const key3 = generateThreeWordKey();
 assert(key3.split('-').length === 3, '3-word Sakhi key format check');
 assert(normalizeThreeWordKey('  Tulsi Pearl  Sunrise ') === 'tulsi-pearl-sunrise', 'Key normalizer check');
 assert(HERO_STATS[0].value === '1.9%', 'NFHS-5 cervical stat check');
+assert(HERO_ROTATING_FACTS.length === 5, 'Hero rotating carousel should include 5 core facts');
+const landingHtml = renderLandingPageView(2);
+assert(landingHtml.includes('id="hero-fact-rotator"'), 'Landing page renders animated hero fact rotator');
+assert(landingHtml.includes('3/5'), 'Landing page renders active slide counter 3/5 for index 2');
 assert(SCREENING_GAP_BARS.length === 4, 'Screening gap chart dataset check');
 
 // 10. Defensive Penetration & Security Regression Suite (XSS, SQLi, Prototype Pollution, ReDoS)

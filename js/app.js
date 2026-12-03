@@ -5,7 +5,7 @@ import {
   ACCESS_TIERS_META,
   buildPersonalizedPlan
 } from './clinicalData.js';
-import { SHAREABLE_CARDS } from './statsData.js';
+import { HERO_ROTATING_FACTS, SHAREABLE_CARDS } from './statsData.js';
 import { parseLabReportText, analyzeReportValues } from './analyzerEngine.js';
 import { extractMedicationsFromText } from './medicationsEngine.js';
 import {
@@ -128,6 +128,7 @@ const state = {
   chatByProfile: {},
   guidedStepByProfile: {},
   aiBusy: false,
+  heroFactIdx: 0,
   wizard: defaultWizardState()
 };
 
@@ -392,11 +393,65 @@ function renderChrome() {
   `;
 }
 
+let reducedMotionHeroTimer = null;
+
+function scheduleReducedMotionHeroFallback() {
+  clearTimeout(reducedMotionHeroTimer);
+  if (
+    state.mode === 'landing' &&
+    typeof window !== 'undefined' &&
+    window.matchMedia &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  ) {
+    reducedMotionHeroTimer = setTimeout(() => {
+      setHeroFactSlide(state.heroFactIdx + 1);
+    }, 5600);
+  }
+}
+
+function setHeroFactSlide(targetIdx) {
+  const total = HERO_ROTATING_FACTS.length;
+  if (!total) return;
+  const nextIdx = ((Number(targetIdx) || 0) % total + total) % total;
+  state.heroFactIdx = nextIdx;
+
+  const rotator = document.getElementById('hero-fact-rotator');
+  if (!rotator) return;
+
+  const slides = rotator.querySelectorAll('.hero-fact-slide');
+  slides.forEach((sl, idx) => {
+    const active = idx === nextIdx;
+    sl.classList.toggle('is-active', active);
+    sl.setAttribute('aria-hidden', active ? 'false' : 'true');
+  });
+
+  const segBtns = rotator.querySelectorAll('.hero-seg-btn');
+  segBtns.forEach((btn, idx) => {
+    btn.classList.remove('is-active', 'is-past');
+    if (idx < nextIdx) {
+      btn.classList.add('is-past');
+    } else if (idx === nextIdx) {
+      // Force reflow so CSS progress animation restarts cleanly from 0%
+      void btn.offsetWidth;
+      btn.classList.add('is-active');
+    }
+  });
+
+  const counter = document.getElementById('hero-slide-counter');
+  if (counter) {
+    counter.textContent = `${nextIdx + 1}/${total}`;
+  }
+
+  scheduleReducedMotionHeroFallback();
+}
+
 function renderViewport() {
   const viewport = document.getElementById('app-viewport');
+  clearTimeout(reducedMotionHeroTimer);
 
   if (state.mode === 'landing') {
-    viewport.innerHTML = renderLandingPageView();
+    viewport.innerHTML = renderLandingPageView(state.heroFactIdx);
+    scheduleReducedMotionHeroFallback();
     return;
   }
 
@@ -408,7 +463,8 @@ function renderViewport() {
   const profile = getActiveProfile();
   if (!profile) {
     state.mode = 'landing';
-    viewport.innerHTML = renderLandingPageView();
+    viewport.innerHTML = renderLandingPageView(state.heroFactIdx);
+    scheduleReducedMotionHeroFallback();
     return;
   }
 
@@ -747,6 +803,18 @@ document.addEventListener('click', async (e) => {
   const profile = getActiveProfile();
 
   switch (action) {
+    case 'pick-hero-fact': {
+      setHeroFactSlide(Number(btn.getAttribute('data-fact-idx')) || 0);
+      break;
+    }
+    case 'prev-hero-fact': {
+      setHeroFactSlide(state.heroFactIdx - 1);
+      break;
+    }
+    case 'next-hero-fact': {
+      setHeroFactSlide(state.heroFactIdx + 1);
+      break;
+    }
     case 'go-landing': {
       closeSheet();
       clearActiveSessionToLanding();
@@ -1762,6 +1830,38 @@ document.addEventListener('submit', async (e) => {
     );
   }
 });
+
+// Auto-advance Hero Fact Carousel in exact sync with CSS story progress bar + mobile touch swipe
+document.addEventListener('animationend', (e) => {
+  if (e.animationName === 'heroSegProgress' && state.mode === 'landing') {
+    setHeroFactSlide(state.heroFactIdx + 1);
+  }
+});
+
+let heroTouchStartX = null;
+document.addEventListener(
+  'touchstart',
+  (e) => {
+    if (e.target.closest && e.target.closest('#hero-fact-rotator') && e.touches.length === 1) {
+      heroTouchStartX = e.touches[0].clientX;
+    } else {
+      heroTouchStartX = null;
+    }
+  },
+  { passive: true }
+);
+document.addEventListener(
+  'touchend',
+  (e) => {
+    if (heroTouchStartX === null || !e.changedTouches.length) return;
+    const dx = e.changedTouches[0].clientX - heroTouchStartX;
+    heroTouchStartX = null;
+    if (Math.abs(dx) > 42 && state.mode === 'landing') {
+      setHeroFactSlide(dx < 0 ? state.heroFactIdx + 1 : state.heroFactIdx - 1);
+    }
+  },
+  { passive: true }
+);
 
 // Shared-device idle auto-lock: locks named 3-Word Key sessions after 15 minutes of inactivity
 let idleTimer = null;

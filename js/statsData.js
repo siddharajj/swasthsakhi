@@ -2,6 +2,49 @@
 // Sources: NFHS-5 (2019–21, Ministry of Health & Family Welfare, Govt of India),
 // ICMR, FOGSI, Indian Menopause Society (IMS), GLOBOCAN India & Peer-Reviewed Tertiary Studies.
 
+export const HERO_ROTATING_FACTS = [
+  {
+    id: 'cervical_gap',
+    kicker: 'Cervical Health • NFHS-5 India',
+    statPill: '98.1% Unscreened',
+    headline: '98% of women in India have never had a routine cervical screen. Don’t wait for a scare to start.',
+    sublead:
+      'A quick Pap or HPV DNA check every 3 to 5 years catches early cell changes years before cervical cancer can develop.'
+  },
+  {
+    id: 'breast_gap',
+    kicker: 'Breast Screening • NFHS-5 & ICMR',
+    statPill: '99.1% Unscreened',
+    headline: 'Over 99% of Indian women aged 30 to 49 have never had a clinical breast exam.',
+    sublead:
+      'Breast cancer is now the most common cancer in Indian women, yet catching changes early pushes recovery rates above 90%.'
+  },
+  {
+    id: 'silent_anemia',
+    kicker: 'Everyday Energy • NFHS-5 Report',
+    statPill: '57% With Anemia',
+    headline: '57% of women and 59% of teenage girls in India live with largely silent anemia.',
+    sublead:
+      'Months of exhaustion, hair fall, and breathlessness are too often brushed off as normal household tiredness instead of low iron or B12.'
+  },
+  {
+    id: 'early_menopause',
+    kicker: 'Menopause & Bones • IMS Guidelines',
+    statPill: '46.2 Yr Avg Age',
+    headline: 'Indian women reach natural menopause around 46, nearly 5 years earlier than Western averages.',
+    sublead:
+      'An earlier estrogen drop accelerates silent bone thinning, cholesterol shifts, and heart risk from a woman’s mid-40s onward.'
+  },
+  {
+    id: 'vitd_thyroid',
+    kicker: 'Metabolic & Vitamin Gap • India Studies',
+    statPill: '8 in 10 Low Vit D',
+    headline: 'Nearly 8 in 10 Indian women have low Vitamin D, and 1 in 8 face a thyroid shift.',
+    sublead:
+      'Most core blood panels can be booked directly from home through an accredited lab once you know which markers matter for your age.'
+  }
+];
+
 export const HERO_STATS = [
   {
     value: '1.9%',

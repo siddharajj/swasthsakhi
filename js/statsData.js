@@ -182,6 +182,41 @@ export const INDIA_BREAKTHROUGHS = [
   }
 ];
 
+export const POSTER_CARDS = [
+  {
+    id: 'poster_cervical',
+    bigNumber: 'Every 5 Yrs',
+    title: 'Cervical Screening (HPV DNA / VIA)',
+    who: 'Women aged 30–65',
+    freeNote: '₹0 Free VIA at Ayushman Arogya Mandir (or private HPV self-sample)',
+    action: '98.1% unscreened in India. Ask your doctor or clinic for an HPV test.'
+  },
+  {
+    id: 'poster_breast',
+    bigNumber: '90%+',
+    title: 'Early Breast Check Survival',
+    who: 'Women 30+ (Exam) • 40+ (Mammogram)',
+    freeNote: '₹0 Free Clinical Breast Exam at Ayushman Arogya Mandir',
+    action: 'Do a monthly self-check & annual clinical exam.'
+  },
+  {
+    id: 'poster_anemia',
+    bigNumber: '57%',
+    title: 'Anemia & Iron Reserve Check',
+    who: 'Teens 13+ through Senior Years',
+    freeNote: '₹0 Free Hemoglobin check at PHCs / Govt Clinics',
+    action: 'Tiredness is not normal. Check Hb, Ferritin & Vitamin B12.'
+  },
+  {
+    id: 'poster_menopause',
+    bigNumber: '46.2 Yrs',
+    title: 'Earlier Menopause, Heart & Bone Care',
+    who: 'Women 45+ & Post-Menopause',
+    freeNote: '₹0 Free BP & Sugar checks under NP-NCD',
+    action: 'Never ignore post-menopausal spotting; plan DEXA & lipids early.'
+  }
+];
+
 export const SHAREABLE_CARDS = [
   {
     id: 'mom_menopause',

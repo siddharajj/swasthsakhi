@@ -6,6 +6,7 @@ import { hashLookupTag } from './security.js';
 
 const STORAGE_INDEX_KEY = 'swasthsakhi_vault_index_v2';
 const ACTIVE_VAULT_KEY = 'swasthsakhi_active_code_v2';
+const SESSION_VAULT_KEY = 'swasthsakhi_session_vault_v2';
 const PREFS_KEY = 'swasthsakhi_ui_prefs_v2';
 
 const WORD_BANK_1 = [
@@ -200,6 +201,18 @@ export function saveUIPrefs(prefs) {
 
 // Returns null if the user has not created/signed into a personal vault yet (so we show Landing!)
 export function loadUserVaultOrNull() {
+  try {
+    if (typeof sessionStorage !== 'undefined') {
+      const sesRaw = sessionStorage.getItem(SESSION_VAULT_KEY);
+      if (sesRaw) {
+        const sesVault = JSON.parse(sesRaw);
+        if (sesVault && Array.isArray(sesVault.profiles) && sesVault.profiles.length > 0) {
+          return sesVault;
+        }
+      }
+    }
+  } catch (_) {}
+
   const index = safeGet(STORAGE_INDEX_KEY) || {};
   const activeCode = safeGet(ACTIVE_VAULT_KEY);
   if (activeCode && index[activeCode] && Array.isArray(index[activeCode].profiles) && index[activeCode].profiles.length > 0) {
@@ -222,6 +235,14 @@ export function createDemoSessionVault() {
 
 export function saveVault(vault) {
   if (!vault || vault.isDemo) return; // Keep demo changes ephemeral in memory
+  if (vault.sessionOnlyDevice) {
+    try {
+      if (typeof sessionStorage !== 'undefined') {
+        sessionStorage.setItem(SESSION_VAULT_KEY, JSON.stringify(vault));
+      }
+    } catch (_) {}
+    return;
+  }
   const index = safeGet(STORAGE_INDEX_KEY) || {};
   index[vault.vaultCode] = vault;
   safeSet(STORAGE_INDEX_KEY, index);
@@ -230,19 +251,20 @@ export function saveVault(vault) {
 
 export function createPersonalVaultFromOnboarding(
   firstProfile,
-  { threeWordCode = '', contactAlias = '', guardianAffirmed = false } = {}
+  { threeWordCode = '', contactAlias = '', guardianAffirmed = false, sessionOnlyDevice = false } = {}
 ) {
   const index = safeGet(STORAGE_INDEX_KEY) || {};
   const cleanCode = normalizeThreeWordKey(threeWordCode);
   const tagHash = hashLookupTag(contactAlias);
   const isNamedKey = Boolean(cleanCode);
-  const vaultCode = cleanCode || 'local-personal';
+  const vaultCode = sessionOnlyDevice ? 'shared-session' : cleanCode || 'local-personal';
   const today = new Date().toISOString().slice(0, 10);
 
   const newVault = {
     vaultCode,
     isDemo: false,
     isGuest: !isNamedKey,
+    sessionOnlyDevice: Boolean(sessionOnlyDevice),
     lookupTagHash: tagHash,
     createdAt: today,
     consentRecord: {
@@ -255,9 +277,13 @@ export function createPersonalVaultFromOnboarding(
     profiles: [firstProfile]
   };
 
-  index[vaultCode] = newVault;
-  safeSet(STORAGE_INDEX_KEY, index);
-  safeSet(ACTIVE_VAULT_KEY, vaultCode);
+  if (sessionOnlyDevice) {
+    saveVault(newVault);
+  } else {
+    index[vaultCode] = newVault;
+    safeSet(STORAGE_INDEX_KEY, index);
+    safeSet(ACTIVE_VAULT_KEY, vaultCode);
+  }
   return newVault;
 }
 

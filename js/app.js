@@ -3,8 +3,10 @@ import {
   LIFE_PHASES,
   TESTS_MASTER,
   ACCESS_TIERS_META,
+  getTestEvidenceMeta,
   buildPersonalizedPlan
 } from './clinicalData.js';
+import { buildTestReminderIcs } from './calendarIcs.js';
 import { HERO_ROTATING_FACTS, SHAREABLE_CARDS } from './statsData.js';
 import { parseLabReportText, analyzeReportValues } from './analyzerEngine.js';
 import { extractMedicationsFromText } from './medicationsEngine.js';
@@ -390,9 +392,17 @@ function renderChrome() {
       .join('');
   }
 
+  const hasPersonalVault = Boolean(state.vault && !state.vault.isDemo);
   safety.innerHTML = `
     <span>🛡️ ${escapeHtml(tUI(lang, 'safetyNotice'))}</span>
-    <button type="button" style="background:none;border:none;color:var(--plum-800);font-weight:750;font-size:0.73rem;cursor:pointer;flex-shrink:0;" data-action="open-disclaimer-sheet">Privacy, DPDP &amp; GDPR</button>
+    <span style="display:inline-flex;align-items:center;gap:10px;flex-shrink:0;">
+      ${
+        hasPersonalVault
+          ? `<button type="button" style="background:none;border:none;color:var(--red-700);font-weight:750;font-size:0.73rem;cursor:pointer;" data-action="wipe-local-data">🧹 Clear My Data</button>`
+          : ''
+      }
+      <button type="button" style="background:none;border:none;color:var(--plum-800);font-weight:750;font-size:0.73rem;cursor:pointer;" data-action="open-disclaimer-sheet">Privacy, DPDP &amp; GDPR</button>
+    </span>
   `;
 }
 
@@ -532,13 +542,18 @@ function openTestDetailSheet(testId) {
 
   const isDone = Boolean(profile && profile.completedTests && profile.completedTests[t.id]);
   const tier = ACCESS_TIERS_META[t.accessTier] || ACCESS_TIERS_META.diagnostic_center;
+  const evidence = getTestEvidenceMeta(t);
   const isCustom = Boolean(profile && (profile.customTests || []).some((ct) => ct.id === t.id));
 
   openSheet(`
     <div class="stack" style="gap:14px;">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
         <div>
-          <span class="badge ${tier.badgeClass}">${tier.label}</span>
+          <div class="badge-row" style="margin-top:0;">
+            <span class="badge ${tier.badgeClass}">${tier.label}</span>
+            <span class="badge badge-evidence">${escapeHtml(evidence.shortBadge)}</span>
+            ${t.freeGovtOption ? `<span class="badge badge-free-govt">₹0 Free Near You</span>` : ''}
+          </div>
           <h2 class="h2" style="margin-top:6px;">${escapeHtml(t.name)}</h2>
         </div>
         <button type="button" class="btn btn-outline btn-sm" data-action="close-sheet">✕</button>
@@ -549,6 +564,14 @@ function openTestDetailSheet(testId) {
         <span class="badge badge-clinic">${escapeHtml(t.frequency)}</span>
         ${t.nextDueDate ? `<span class="badge badge-rx">📅 Next Due: ${escapeHtml(t.nextDueDate)}</span>` : ''}
       </div>
+
+      ${
+        t.freeGovtOption
+          ? `<div style="background:#f0fdf4;border:1px solid #86efac;border-radius:12px;padding:11px 14px;font-size:0.8rem;color:#166534;">
+               <strong>🏛️ Free Public Option:</strong> ${escapeHtml(t.freeGovtOption)}
+             </div>`
+          : ''
+      }
 
       <div style="background:var(--teal-50);border:1px solid #99f6e4;border-radius:14px;padding:14px;">
         <div class="h3" style="color:#134e4a;">📍 Where &amp; How in India</div>
@@ -566,6 +589,9 @@ function openTestDetailSheet(testId) {
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button type="button" class="btn btn-primary" style="flex:1;" data-action="toggle-test-done-sheet" data-test-id="${escapeHtml(t.id)}">
           ${isDone ? '✓ Marked Completed (Click to Undo)' : '☑️ Mark Check as Completed'}
+        </button>
+        <button type="button" class="btn btn-outline" data-action="download-test-ics" data-test-id="${escapeHtml(t.id)}">
+          📅 Add to Calendar (.ics)
         </button>
         ${
           isCustom
@@ -810,6 +836,30 @@ document.addEventListener('click', async (e) => {
     }
     case 'next-hero-fact': {
       setHeroFactSlide(state.heroFactIdx + 1);
+      break;
+    }
+    case 'print-page': {
+      window.print();
+      break;
+    }
+    case 'download-test-ics': {
+      const tid = btn.getAttribute('data-test-id');
+      if (!profile || !tid) break;
+      const plan = buildPersonalizedPlan(profile);
+      const targetTest =
+        plan.tests.find((item) => item.id === tid) ||
+        TESTS_MASTER[tid] ||
+        getUnifiedTestCatalog().find((item) => item.id === tid);
+      if (!targetTest) break;
+      const icsText = buildTestReminderIcs({ test: targetTest, profileName: profile.name });
+      const blob = new Blob([icsText], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `swasthsakhi-${targetTest.id}.ics`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`📅 Saved calendar reminder for ${targetTest.name}`);
       break;
     }
     case 'go-landing': {
@@ -1625,9 +1675,11 @@ document.addEventListener('submit', async (e) => {
       labReports: []
     };
 
+    const sessionOnlyDevice = Boolean(document.getElementById('wiz-shared-device')?.checked);
     state.vault = createPersonalVaultFromOnboarding(newProfile, {
       threeWordCode,
-      guardianAffirmed: isMinor && guardianConsent
+      guardianAffirmed: isMinor && guardianConsent,
+      sessionOnlyDevice
     });
     state.mode = 'dashboard';
     state.activeTab = 'plan';

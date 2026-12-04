@@ -1,4 +1,4 @@
-const CACHE_NAME = 'swasthsakhi-pwa-v19';
+const CACHE_NAME = 'swasthsakhi-pwa-v21';
 const ASSETS = [
   './',
   './index.html',
@@ -7,6 +7,7 @@ const ASSETS = [
   './icon.svg',
   './assets/hero-women.jpg',
   './js/app.js',
+  './js/calendarIcs.js',
   './js/security.js',
   './js/clinicalData.js',
   './js/statsData.js',

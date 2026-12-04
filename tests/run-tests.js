@@ -1,11 +1,12 @@
-import { LIFE_PHASES, TESTS_MASTER, buildPersonalizedPlan } from '../js/clinicalData.js';
+import { LIFE_PHASES, TESTS_MASTER, getTestEvidenceMeta, buildPersonalizedPlan } from '../js/clinicalData.js';
+import { buildTestReminderIcs } from '../js/calendarIcs.js';
 import { analyzeReportValues, parseLabReportText } from '../js/analyzerEngine.js';
 import { searchTestsFuzzy, computeDefaultNextDueDate, getUnifiedTestCatalog } from '../js/testCatalogSearch.js';
 import { extractMedicationsFromText } from '../js/medicationsEngine.js';
 import { generateSakhiReply } from '../js/sakhiAi.js';
 import { INDIAN_LANGUAGES, tUI } from '../js/i18n.js';
 import { generateThreeWordKey, normalizeThreeWordKey } from '../js/vault.js';
-import { HERO_ROTATING_FACTS, HERO_STATS, SCREENING_GAP_BARS } from '../js/statsData.js';
+import { HERO_ROTATING_FACTS, HERO_STATS, SCREENING_GAP_BARS, POSTER_CARDS } from '../js/statsData.js';
 import { escapeHtml } from '../js/viewsPlan.js';
 import { renderLandingPageView, renderOnboardingWizardView } from '../js/viewsLandingOnboarding.js';
 import {
@@ -253,6 +254,20 @@ const teenWizHtml = renderOnboardingWizardView({
 });
 assert(teenWizHtml.includes('id="wiz-guardian-consent"'), 'Under-18 onboarding step 4 must render mandatory Parent/Guardian consent checkbox');
 assert(teenWizHtml.includes('id="wiz-dpdp-consent"'), 'Onboarding step 4 must render explicit DPDP/GDPR consent checkbox');
+assert(teenWizHtml.includes('id="wiz-shared-device"'), 'Onboarding step 4 must offer Shared Device Session-Only mode');
 assert(clampString('Hello\u0000World', 5) === 'Hello', 'clampString strips control chars and enforces length limit');
+
+// 12. Global Healthcare Features: ICS Calendar Reminders, Evidence Tiers, Free Badges & Posters
+const hpvTest = TESTS_MASTER.cervical_screen;
+assert(hpvTest.name.includes('HPV DNA'), 'Cervical screening defaults to HPV-first');
+assert(Boolean(hpvTest.freeGovtOption), 'Cervical screening includes free Ayushman Arogya Mandir option');
+assert(getTestEvidenceMeta(hpvTest).label.includes('National Program'), 'Cervical test tagged National Program');
+assert(getTestEvidenceMeta({ isDoctorCustom: true }).label.includes('Discuss'), 'Custom test tagged Discuss With Doctor');
+
+const icsOut = buildTestReminderIcs({ test: hpvTest, profileName: 'Ananya' });
+assert(icsOut.includes('BEGIN:VCALENDAR') && icsOut.includes('END:VCALENDAR'), 'Valid iCalendar wrapper');
+assert(icsOut.includes('RRULE:FREQ=YEARLY;INTERVAL=5'), '5-year recurrence rule for HPV DNA screening');
+assert(icsOut.includes('BEGIN:VALARM'), 'Includes 2-day advance reminder alarm');
+assert(POSTER_CARDS.length === 4, 'Includes 4 clinic-style public health poster cards');
 
 print(`ALL ${passed} AUTOMATED TESTS PASSED SUCCESSFULLY!`);

@@ -490,10 +490,14 @@ export function renderOnboardingWizardView(wizard) {
             : ''
         }
 
-        <div style="background:var(--teal-50);padding:12px 14px;border-radius:12px;border:1px solid #99f6e4;">
+        <div style="background:var(--teal-50);padding:12px 14px;border-radius:12px;border:1px solid #99f6e4;" class="stack">
           <label style="display:flex;align-items:flex-start;gap:9px;font-size:0.79rem;color:#134e4a;cursor:pointer;">
             <input type="checkbox" id="wiz-dpdp-consent" required checked style="margin-top:3px;" />
             <span><strong>Privacy &amp; Explicit Health Data Consent (DPDP Act &amp; GDPR Art. 9):</strong> I consent to processing these health details <strong>strictly on my own device</strong> to generate an educational screening schedule. Uploaded reports are never stored, no data is sent to any Swasth Sakhi server, and I can export or erase all data in one click anytime.</span>
+          </label>
+          <label style="display:flex;align-items:flex-start;gap:9px;font-size:0.77rem;color:#134e4a;cursor:pointer;padding-top:6px;border-top:1px dashed #99f6e4;">
+            <input type="checkbox" id="wiz-shared-device" style="margin-top:2px;" />
+            <span><strong>Shared Device Mode (Session Only):</strong> Keep this plan in temporary session memory only and automatically erase it when I close this browser tab.</span>
           </label>
         </div>
 

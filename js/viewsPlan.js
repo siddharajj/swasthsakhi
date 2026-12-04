@@ -4,6 +4,7 @@ import {
   CONDITIONS_CATALOG,
   ACCESS_TIERS_META,
   BATCH_GROUPS_META,
+  getTestEvidenceMeta,
   buildPersonalizedPlan
 } from './clinicalData.js';
 
@@ -54,6 +55,7 @@ export function renderCareDashboardView(profile, uiState) {
     .map((t) => {
       const isDone = Boolean(profile.completedTests && profile.completedTests[t.id]);
       const tier = ACCESS_TIERS_META[t.accessTier] || ACCESS_TIERS_META.diagnostic_center;
+      const evidence = getTestEvidenceMeta(t);
       return `
         <div class="clean-test-row">
           <div class="clean-test-left">
@@ -67,13 +69,18 @@ export function renderCareDashboardView(profile, uiState) {
               <div class="clean-test-meta">
                 ${t.isDoctorCustom ? `<span class="badge badge-clinic">👩‍⚕️ Doctor Ordered</span>` : ''}
                 ${t.nextDueDate ? `<span class="badge badge-rx">📅 Next Due: ${escapeHtml(t.nextDueDate)}</span>` : ''}
+                ${t.freeGovtOption ? `<span class="badge badge-free-govt">₹0 Free Near You</span>` : ''}
                 <span class="badge ${tier.badgeClass}">${tier.shortBadge}</span>
+                <span class="badge badge-evidence">${escapeHtml(evidence.shortBadge)}</span>
                 <span class="badge badge-rose">${escapeHtml(t.inrRange)}</span>
                 <span class="body-xs">• ${escapeHtml(t.frequency)}</span>
               </div>
             </div>
           </div>
-          <div class="clean-test-action">
+          <div class="clean-test-action" style="display:flex;gap:6px;align-items:center;">
+            <button type="button" class="btn btn-outline btn-sm" data-action="download-test-ics" data-test-id="${escapeHtml(t.id)}" title="Add reminder to phone calendar (.ics)">
+              📅
+            </button>
             <button type="button" class="btn btn-outline btn-sm" data-action="open-test-detail" data-test-id="${escapeHtml(t.id)}">
               Details ›
             </button>
@@ -131,6 +138,9 @@ export function renderCareDashboardView(profile, uiState) {
           </button>
           <button type="button" class="btn btn-outline btn-sm" data-action="doctor-prep-sheet">
             👩‍⚕️ Doctor Sheet
+          </button>
+          <button type="button" class="btn btn-outline btn-sm" data-action="print-page" title="Print or save as PDF for clinic visit">
+            🖨️ Print
           </button>
           <button type="button" class="btn btn-whatsapp btn-sm" data-action="share-care-plan">
             📲 Share Plan

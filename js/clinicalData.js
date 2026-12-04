@@ -283,6 +283,45 @@ export const CONDITIONS_CATALOG = [
   }
 ];
 
+// Evidence & Public Health Classification (USPSTF / India NP-NCD inspired)
+export const EVIDENCE_TIERS_META = {
+  national_program: {
+    label: 'India National Program',
+    shortBadge: '🏛️ National Program'
+  },
+  guideline: {
+    label: 'FOGSI / ICMR / WHO Guideline',
+    shortBadge: '📘 Guideline Recommended'
+  },
+  discuss: {
+    label: 'Discuss With Your Doctor',
+    shortBadge: '💬 Discuss With Doctor'
+  }
+};
+
+const NATIONAL_PROGRAM_IDS = new Set([
+  'cervical_screen',
+  'cbe_breast',
+  'hba1c_fbs',
+  'bp_cardiac',
+  'cbc_ferritin',
+  'anc_vaccines',
+  'gdm_ogtt'
+]);
+
+export function getTestEvidenceMeta(test) {
+  if (!test) return EVIDENCE_TIERS_META.guideline;
+  if (test.isDoctorCustom) return EVIDENCE_TIERS_META.discuss;
+  const tierKey =
+    test.evidenceTier ||
+    (NATIONAL_PROGRAM_IDS.has(test.id)
+      ? 'national_program'
+      : test.accessTier === 'rx_mandatory'
+      ? 'discuss'
+      : 'guideline');
+  return EVIDENCE_TIERS_META[tierKey] || EVIDENCE_TIERS_META.guideline;
+}
+
 // Master Test Dictionary with India Path-Lab & Legal Rules
 export const TESTS_MASTER = {
   cbc_ferritin: {
@@ -291,6 +330,8 @@ export const TESTS_MASTER = {
     hindiHint: 'खून की जांच (Hb) और आयरन स्टोर (Ferritin)',
     category: 'blood',
     accessTier: 'direct_home',
+    evidenceTier: 'national_program',
+    freeGovtOption: 'Free Hb / CBC at Ayushman Arogya Mandir & PHC',
     batchGroup: 'morning_fasting_home',
     frequency: 'Every 12 months (every 6 mos if heavy periods/anemic)',
     timelineSlot: 'Month 1 • Morning Home Blood Draw',
@@ -333,6 +374,8 @@ export const TESTS_MASTER = {
     hindiHint: '3 महीने की औसत शुगर (HbA1c) व खाली पेट शुगर',
     category: 'blood',
     accessTier: 'direct_home',
+    evidenceTier: 'national_program',
+    freeGovtOption: 'Free blood sugar screening at Ayushman Arogya Mandir (30+)',
     batchGroup: 'morning_fasting_home',
     frequency: 'Every 12 months from age 30 (every 3–6 mos if pre-diabetic/PCOS)',
     timelineSlot: 'Month 1 • Morning Home Blood Draw',
@@ -553,16 +596,18 @@ export const TESTS_MASTER = {
   },
   cervical_screen: {
     id: 'cervical_screen',
-    name: 'Cervical Screening: Liquid-Based Pap Smear / HPV DNA Test',
-    hindiHint: 'सर्वाइकल कैंसर बचाव जांच (पैप स्मीयर / HPV स्वैब)',
+    name: 'Cervical Screening: HPV DNA Test (or Pap Smear)',
+    hindiHint: 'सर्वाइकल कैंसर बचाव जांच (HPV DNA / पैप स्मीयर)',
     category: 'cervical_gynec',
     accessTier: 'diagnostic_center',
+    evidenceTier: 'national_program',
+    freeGovtOption: 'Free VIA cervical check at Ayushman Arogya Mandir (30+)',
     batchGroup: 'imaging_clinic_visit',
-    frequency: 'Pap every 3 yrs (21–29); HPV DNA every 5 yrs (30–65)',
-    timelineSlot: 'Month 2 • Women’s Clinic / Self-Sample',
-    inrRange: '₹800 – ₹2,800',
-    whereInIndia: 'Option 1: Any Gynecologist clinic or diagnostic flagship center (Lal PathLabs/Metropolis/Apollo women’s centers). No prior referral needed at clinic. Option 2: Private At-Home HPV DNA Self-Sampling vaginal swab kits now available in India for women hesitant about pelvic exams!',
-    whyItMatters: 'Only 1.9% of Indian women are screened, yet catching pre-cancerous cervical cell changes makes cervical cancer nearly 100% preventable.',
+    frequency: 'HPV DNA every 5 yrs (age 30–65); Pap every 3 yrs (21–29)',
+    timelineSlot: 'Month 2 • HPV DNA / Self-Sample or Clinic',
+    inrRange: '₹0 (Govt VIA) • ₹800 – ₹2,800 (Private)',
+    whereInIndia: 'Recommended (WHO & Australia HPV-First Model): Ask for an HPV DNA test every 5 years from age 30 (more accurate and needed less often than a Pap). Option 1: At-home or clinic HPV vaginal self-sampling swab kits (now available in major Indian labs) if you prefer privacy. Option 2: Gynecologist clinic or free VIA screening at any government Ayushman Arogya Mandir.',
+    whyItMatters: 'Only 1.9% of Indian women are screened, yet primary HPV DNA screening catches high-risk viral changes years before cervical cancer develops, making it nearly 100% preventable.',
     prepNote: 'Schedule 5+ days after your period ends; avoid vaginal creams, douching, or intercourse for 48 hours prior.'
   },
   cbe_breast: {
@@ -571,6 +616,8 @@ export const TESTS_MASTER = {
     hindiHint: 'स्तन स्वास्थ्य जांच (डॉक्टर द्वारा जांच व मासिक स्वयं-जांच)',
     category: 'clinical_exam',
     accessTier: 'diagnostic_center',
+    evidenceTier: 'national_program',
+    freeGovtOption: 'Free Clinical Breast Exam at Ayushman Arogya Mandir (30+)',
     batchGroup: 'imaging_clinic_visit',
     frequency: 'CBE every 1–3 yrs (20s–30s), yearly from 40; Self-check monthly',
     timelineSlot: 'Monthly (Day 7–10 of cycle) + Annual Gynec Visit',
@@ -669,6 +716,8 @@ export const TESTS_MASTER = {
     hindiHint: 'ब्लड प्रेशर और ईसीजी (हृदय सुरक्षा)',
     category: 'clinical_exam',
     accessTier: 'diagnostic_center',
+    evidenceTier: 'national_program',
+    freeGovtOption: 'Free BP check at Ayushman Arogya Mandir (30+)',
     batchGroup: 'imaging_clinic_visit',
     frequency: 'BP quarterly; Resting ECG every 12 months from age 45+',
     timelineSlot: 'Month 2 • Clinic / Diagnostic Visit',

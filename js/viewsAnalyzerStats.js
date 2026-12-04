@@ -7,6 +7,7 @@ import {
   SILENT_DEFICIENCIES,
   PMB_SPOTLIGHT,
   INDIA_BREAKTHROUGHS,
+  POSTER_CARDS,
   SHAREABLE_CARDS
 } from './statsData.js';
 import { LIFE_PHASES } from './clinicalData.js';
@@ -408,8 +409,36 @@ export function renderStatsAwarenessView() {
         </div>
       </div>
 
-      <!-- 3-Column Shareable Family WhatsApp Awareness Cards -->
+      <!-- Clinic-Style Public Health Posters (1 Number • Who & How Often • Free Option) -->
       <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+          <div>
+            <div class="eyebrow">Clinic &amp; Community Poster Format</div>
+            <div class="h3">One-Glance Preventive Screening Posters</div>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" data-action="print-page">🖨️ Print Posters / Save PDF</button>
+        </div>
+        <div class="poster-grid">
+          ${POSTER_CARDS.map(
+            (pc) => `
+            <div class="poster-card">
+              <div>
+                <div class="poster-big-stat">${escapeHtml(pc.bigNumber)}</div>
+                <div class="h3" style="margin-top:4px;">${escapeHtml(pc.title)}</div>
+                <div class="body-xs" style="margin-top:3px;font-weight:700;color:var(--plum-800);">${escapeHtml(pc.who)}</div>
+              </div>
+              <div class="stack" style="gap:6px;">
+                <span class="badge badge-free-govt" style="white-space:normal;line-height:1.3;">${escapeHtml(pc.freeNote)}</span>
+                <p class="body-xs" style="margin:0;">${escapeHtml(pc.action)}</p>
+              </div>
+            </div>
+          `
+          ).join('')}
+        </div>
+      </div>
+
+      <!-- 3-Column Shareable Family WhatsApp Awareness Cards -->
+      <div class="card no-print">
         <div class="eyebrow">Spread Awareness in Your Family &amp; Community</div>
         <div class="h3" style="margin-bottom:4px;">1-Tap Shareable Fact Cards (WhatsApp / Copy)</div>
         <p class="body-xs" style="margin-bottom:12px;">Start a stigma-free health conversation with your Mom, Sisters, Aunts, or Friends:</p>

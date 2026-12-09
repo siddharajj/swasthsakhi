@@ -16,6 +16,8 @@ import {
   isGoogleFormConfigured,
   buildNonPiiContextTag,
   sanitizeFeedbackPayload,
+  loadLocalFeedbackLog,
+  exportFeedbackCsv,
   submitFeedbackToGoogleForm
 } from './feedback.js';
 import { HERO_ROTATING_FACTS, SHAREABLE_CARDS } from './statsData.js';
@@ -324,6 +326,9 @@ function renderChrome() {
           </button>
           <button type="button" class="header-pill notranslate" translate="no" data-action="open-lang-sheet">
             🌐 <span class="lang-label-text">${escapeHtml(langObj.native)}</span>
+          </button>
+          <button type="button" class="header-pill" style="background:var(--teal-50);color:var(--teal-700);border-color:#99f6e4;font-weight:750;" data-action="open-feedback-sheet">
+            💬 <span class="hide-on-mobile">Feedback</span>
           </button>
           <button type="button" class="header-pill" data-action="open-signin-sheet">
             🔑 <span>${savedCount > 0 ? 'Saved' : 'Sign In'}</span>
@@ -750,6 +755,11 @@ function openFeedbackSheet() {
         ${
           FEEDBACK_CONFIG.googleFormShareUrl
             ? `<a class="btn btn-outline" href="${escapeHtml(FEEDBACK_CONFIG.googleFormShareUrl)}" target="_blank" rel="noopener noreferrer">Open Google Form ↗</a>`
+            : ''
+        }
+        ${
+          loadLocalFeedbackLog().length
+            ? `<button type="button" class="btn btn-outline btn-sm" data-action="export-feedback-csv">📥 Export CSV (${loadLocalFeedbackLog().length})</button>`
             : ''
         }
       </div>
@@ -1233,6 +1243,23 @@ document.addEventListener('click', async (e) => {
     }
     case 'open-feedback-sheet': {
       openFeedbackSheet();
+      break;
+    }
+    case 'export-feedback-csv': {
+      const list = loadLocalFeedbackLog();
+      if (!list.length) {
+        showToast('No local feedback entries saved yet');
+        break;
+      }
+      const csv = exportFeedbackCsv(list);
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `swasthsakhi-feedback-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`📥 Exported ${list.length} feedback response(s) to CSV`);
       break;
     }
     case 'pick-fb-chip': {

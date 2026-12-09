@@ -101,12 +101,31 @@ export function formatFeedbackSummaryText(payload) {
   ].join('\n');
 }
 
+export function loadLocalFeedbackLog() {
+  try {
+    if (typeof localStorage === 'undefined') return [];
+    const raw = localStorage.getItem(LOCAL_FEEDBACK_LOG_KEY);
+    const list = raw ? JSON.parse(raw) : [];
+    return Array.isArray(list) ? list : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+export function exportFeedbackCsv(list = loadLocalFeedbackLog()) {
+  const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const header = ['Timestamp', 'Meaningfulness', 'ActionIntent', 'TaskArea', 'Comment', 'Context'].join(',');
+  const rows = list.map((r) =>
+    [r.createdAt, r.meaningfulness, r.actionIntent, r.taskArea, r.comment, r.contextMeta].map(esc).join(',')
+  );
+  return [header, ...rows].join('\n');
+}
+
 export function saveFeedbackLocally(payload) {
   try {
     if (typeof localStorage === 'undefined') return;
-    const raw = localStorage.getItem(LOCAL_FEEDBACK_LOG_KEY);
-    const list = raw ? JSON.parse(raw) : [];
-    const next = Array.isArray(list) ? [payload, ...list].slice(0, 20) : [payload];
+    const list = loadLocalFeedbackLog();
+    const next = [payload, ...list].slice(0, 50);
     localStorage.setItem(LOCAL_FEEDBACK_LOG_KEY, JSON.stringify(next));
   } catch (_) {}
 }

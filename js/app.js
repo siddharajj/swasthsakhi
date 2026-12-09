@@ -7,6 +7,17 @@ import {
   buildPersonalizedPlan
 } from './clinicalData.js';
 import { buildTestReminderIcs } from './calendarIcs.js';
+import {
+  TESTER_TASKS,
+  MEANINGFULNESS_OPTIONS,
+  ACTION_INTENT_OPTIONS,
+  TASK_AREA_OPTIONS,
+  FEEDBACK_CONFIG,
+  isGoogleFormConfigured,
+  buildNonPiiContextTag,
+  sanitizeFeedbackPayload,
+  submitFeedbackToGoogleForm
+} from './feedback.js';
 import { HERO_ROTATING_FACTS, SHAREABLE_CARDS } from './statsData.js';
 import { parseLabReportText, analyzeReportValues } from './analyzerEngine.js';
 import { extractMedicationsFromText } from './medicationsEngine.js';
@@ -401,6 +412,7 @@ function renderChrome() {
           ? `<button type="button" style="background:none;border:none;color:var(--red-700);font-weight:750;font-size:0.73rem;cursor:pointer;" data-action="wipe-local-data">🧹 Clear My Data</button>`
           : ''
       }
+      <button type="button" style="background:none;border:none;color:var(--teal-700);font-weight:750;font-size:0.73rem;cursor:pointer;" data-action="open-feedback-sheet">💬 Feedback</button>
       <button type="button" style="background:none;border:none;color:var(--plum-800);font-weight:750;font-size:0.73rem;cursor:pointer;" data-action="open-disclaimer-sheet">Privacy, DPDP &amp; GDPR</button>
     </span>
   `;
@@ -649,6 +661,100 @@ function openDoctorPrepSheet() {
 
   document.getElementById('share-doc-summary-btn')?.addEventListener('click', () => shareOrCopyText(summaryText));
   document.getElementById('copy-doc-summary-btn')?.addEventListener('click', () => copyPlainText(summaryText, 'Doctor summary copied!'));
+}
+
+function openFeedbackSheet() {
+  const defaultArea =
+    state.mode === 'landing'
+      ? 'home_story'
+      : state.mode === 'onboarding'
+      ? 'profile_wizard'
+      : state.activeTab === 'vault_docs' || state.activeTab === 'analyzer'
+      ? 'scan_lab_ai'
+      : 'dashboard_plan';
+  const contextTag = buildNonPiiContextTag({
+    mode: state.mode,
+    activeTab: state.activeTab,
+    lang: state.prefs.lang || 'en',
+    viewportWidth: typeof window !== 'undefined' ? window.innerWidth : 0
+  });
+
+  openSheet(`
+    <form id="user-feedback-form" class="stack" style="gap:13px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <div>
+          <div class="eyebrow">20-Second Family &amp; Friends Test</div>
+          <h2 class="h2">💬 Share Quick Feedback</h2>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" data-action="close-sheet">✕</button>
+      </div>
+
+      <details style="background:var(--bg-subtle);border:1px solid var(--border-soft);border-radius:12px;padding:10px 12px;">
+        <summary style="font-size:0.8rem;font-weight:800;color:var(--plum-900);cursor:pointer;">
+          🧪 Testing for the first time? Tap to see 3 quick tasks (5 min)
+        </summary>
+        <ol style="margin-top:8px;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:0.77rem;color:var(--text-secondary);">
+          ${TESTER_TASKS.map(
+            (t) => `<li><strong>${escapeHtml(t.title)}:</strong> ${escapeHtml(t.prompt)}</li>`
+          ).join('')}
+        </ol>
+      </details>
+
+      <div class="field-group">
+        <label class="field-label">1. How meaningful or useful is Swasth Sakhi for you or your family?</label>
+        <div class="stack" style="gap:6px;" id="fb-meaning-group">
+          ${MEANINGFULNESS_OPTIONS.map(
+            (opt, idx) => `
+            <button type="button" class="choice-tile ${idx === 0 ? 'selected' : ''}" style="padding:9px 12px;font-size:0.82rem;font-weight:700;" data-action="pick-fb-chip" data-group="fb-meaning-group" data-val="${escapeHtml(opt.id)}">
+              ${escapeHtml(opt.label)}
+            </button>
+          `
+          ).join('')}
+        </div>
+      </div>
+
+      <div class="grid-2 grid-2-responsive">
+        <div class="field-group">
+          <label class="field-label" for="fb-action-intent">2. Would this change what you check next?</label>
+          <select id="fb-action-intent" class="select">
+            ${ACTION_INTENT_OPTIONS.map(
+              (o) => `<option value="${escapeHtml(o.id)}">${escapeHtml(o.label)}</option>`
+            ).join('')}
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="fb-task-area">3. Which task or page?</label>
+          <select id="fb-task-area" class="select">
+            ${TASK_AREA_OPTIONS.map(
+              (o) => `<option value="${escapeHtml(o.id)}" ${o.id === defaultArea ? 'selected' : ''}>${escapeHtml(o.label)}</option>`
+            ).join('')}
+          </select>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="fb-comment">4. Where did you pause, feel confused, or what would make it truly helpful?</label>
+        <textarea id="fb-comment" class="textarea" rows="3" placeholder="e.g. 'Home page was clear, but I got stuck on Step 2...' or 'Loved the free clinic badge!'"></textarea>
+      </div>
+
+      <input type="hidden" id="fb-context-meta" value="${escapeHtml(contextTag)}" />
+
+      <div style="background:var(--teal-50);border:1px solid #99f6e4;border-radius:10px;padding:8px 11px;font-size:0.74rem;color:#115e59;">
+        🛡️ <strong>Zero Health Data Included:</strong> Your name, age, medicines, and lab values are <strong>never</strong> attached (only your notes + <code>${escapeHtml(contextTag)}</code>).
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="submit" class="btn btn-primary" style="flex:1;">
+          ${isGoogleFormConfigured() ? '📤 Submit Feedback' : '📤 Save & Copy Feedback'}
+        </button>
+        ${
+          FEEDBACK_CONFIG.googleFormShareUrl
+            ? `<a class="btn btn-outline" href="${escapeHtml(FEEDBACK_CONFIG.googleFormShareUrl)}" target="_blank" rel="noopener noreferrer">Open Google Form ↗</a>`
+            : ''
+        }
+      </div>
+    </form>
+  `);
 }
 
 function openDisclaimerSheet() {
@@ -1123,6 +1229,19 @@ document.addEventListener('click', async (e) => {
     }
     case 'open-disclaimer-sheet': {
       openDisclaimerSheet();
+      break;
+    }
+    case 'open-feedback-sheet': {
+      openFeedbackSheet();
+      break;
+    }
+    case 'pick-fb-chip': {
+      const grpId = btn.getAttribute('data-group');
+      const grp = grpId ? document.getElementById(grpId) : null;
+      if (grp) {
+        grp.querySelectorAll('.choice-tile').forEach((el) => el.classList.remove('selected'));
+      }
+      btn.classList.add('selected');
       break;
     }
     case 'select-profile': {
@@ -1769,6 +1888,50 @@ document.addEventListener('submit', async (e) => {
         ? '⚡ $0 Gemini Free Tier enabled!'
         : '🌱 Using Built-in $0 Local Companion'
     );
+  } else if (e.target.id === 'user-feedback-form') {
+    e.preventDefault();
+    const pickedMeaning =
+      document.querySelector('#fb-meaning-group .choice-tile.selected')?.getAttribute('data-val') ||
+      'very_meaningful';
+    const actionIntent = document.getElementById('fb-action-intent')?.value || 'yes_book';
+    const taskArea = document.getElementById('fb-task-area')?.value || 'general';
+    const comment = document.getElementById('fb-comment')?.value || '';
+    const contextMeta = document.getElementById('fb-context-meta')?.value || '';
+
+    const payload = sanitizeFeedbackPayload({
+      meaningfulness: pickedMeaning,
+      actionIntent,
+      taskArea,
+      comment,
+      contextMeta
+    });
+
+    try {
+      const res = await submitFeedbackToGoogleForm(payload);
+      if (res.mode === 'google_form') {
+        closeSheet();
+        showToast('🙏 Thank you! Feedback sent directly to the team sheet.');
+      } else {
+        copyPlainText(res.summaryText, '🙏 Feedback saved & copied! Paste to WhatsApp or Google Form.');
+        openSheet(`
+          <div class="stack" style="gap:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <h2 class="h2">🙏 Thank You for Testing!</h2>
+              <button type="button" class="btn btn-outline btn-sm" data-action="close-sheet">✕</button>
+            </div>
+            <p class="body-sm">Your feedback is copied to your clipboard (zero personal health data included). Share it back on WhatsApp or paste into the feedback sheet:</p>
+            <pre style="white-space:pre-wrap;background:var(--bg-canvas);padding:12px;border-radius:12px;border:1px solid var(--border-soft);font-family:inherit;font-size:0.78rem;">${escapeHtml(res.summaryText)}</pre>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-whatsapp" style="flex:1;" id="fb-wa-share-btn">📲 Send on WhatsApp</button>
+              <button type="button" class="btn btn-outline" data-action="close-sheet">Done</button>
+            </div>
+          </div>
+        `);
+        document.getElementById('fb-wa-share-btn')?.addEventListener('click', () => shareOrCopyText(res.summaryText));
+      }
+    } catch (_) {
+      showToast('Could not send right now. Please try again or copy your note.');
+    }
   } else if (e.target.id === 'meds-editor-form') {
     e.preventDefault();
     const profile = getActiveProfile();

@@ -1,5 +1,11 @@
 import { LIFE_PHASES, TESTS_MASTER, getTestEvidenceMeta, buildPersonalizedPlan } from '../js/clinicalData.js';
 import { buildTestReminderIcs } from '../js/calendarIcs.js';
+import {
+  TESTER_TASKS,
+  buildNonPiiContextTag,
+  sanitizeFeedbackPayload,
+  formatFeedbackSummaryText
+} from '../js/feedback.js';
 import { analyzeReportValues, parseLabReportText } from '../js/analyzerEngine.js';
 import { searchTestsFuzzy, computeDefaultNextDueDate, getUnifiedTestCatalog } from '../js/testCatalogSearch.js';
 import { extractMedicationsFromText } from '../js/medicationsEngine.js';
@@ -269,5 +275,19 @@ assert(icsOut.includes('BEGIN:VCALENDAR') && icsOut.includes('END:VCALENDAR'), '
 assert(icsOut.includes('RRULE:FREQ=YEARLY;INTERVAL=5'), '5-year recurrence rule for HPV DNA screening');
 assert(icsOut.includes('BEGIN:VALARM'), 'Includes 2-day advance reminder alarm');
 assert(POSTER_CARDS.length === 4, 'Includes 4 clinic-style public health poster cards');
+
+// 13. Task-Based & Meaningfulness Feedback Module (Zero PII)
+assert(TESTER_TASKS.length === 3, 'Includes 3 structured tester tasks');
+const ctxTag = buildNonPiiContextTag({ mode: 'landing', activeTab: 'plan', lang: 'hi', viewportWidth: 390 });
+assert(ctxTag === 'landing | mobile-390px | lang:hi', 'Builds non-PII context tag');
+const fbPayload = sanitizeFeedbackPayload({
+  meaningfulness: 'very_meaningful',
+  actionIntent: 'yes_book',
+  taskArea: 'home_story',
+  comment: 'Call me +91 9876543210 or Aadhaar 4567 8901 2345 — loved the free clinic badge!',
+  contextMeta: ctxTag
+});
+assert(!fbPayload.comment.includes('9876543210') && !fbPayload.comment.includes('4567 8901 2345'), 'Feedback comment scrubs Indian PII');
+assert(formatFeedbackSummaryText(fbPayload).includes('Very meaningful'), 'Formatted feedback summary includes meaningfulness signal');
 
 print(`ALL ${passed} AUTOMATED TESTS PASSED SUCCESSFULLY!`);

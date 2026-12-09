@@ -281,12 +281,14 @@ assert(TESTER_TASKS.length === 3, 'Includes 3 structured tester tasks');
 const ctxTag = buildNonPiiContextTag({ mode: 'landing', activeTab: 'plan', lang: 'hi', viewportWidth: 390 });
 assert(ctxTag === 'landing | mobile-390px | lang:hi', 'Builds non-PII context tag');
 const fbPayload = sanitizeFeedbackPayload({
+  easeRating: 4,
   meaningfulness: 'very_meaningful',
   actionIntent: 'yes_book',
   taskArea: 'home_story',
   comment: 'Call me +91 9876543210 or Aadhaar 4567 8901 2345 — loved the free clinic badge!',
   contextMeta: ctxTag
 });
+assert(fbPayload.easeRating === '4', 'Captures 1-5 Ease of Use rating');
 assert(!fbPayload.comment.includes('9876543210') && !fbPayload.comment.includes('4567 8901 2345'), 'Feedback comment scrubs Indian PII');
 assert(formatFeedbackSummaryText(fbPayload).includes('Very meaningful'), 'Formatted feedback summary includes meaningfulness signal');
 

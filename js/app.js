@@ -9,6 +9,7 @@ import {
 import { buildTestReminderIcs } from './calendarIcs.js';
 import {
   TESTER_TASKS,
+  EASE_RATING_OPTIONS,
   MEANINGFULNESS_OPTIONS,
   ACTION_INTENT_OPTIONS,
   TASK_AREA_OPTIONS,
@@ -706,7 +707,20 @@ function openFeedbackSheet() {
       </details>
 
       <div class="field-group">
-        <label class="field-label">1. How meaningful or useful is Swasth Sakhi for you or your family?</label>
+        <label class="field-label">1. How easy was it to understand and navigate the app?</label>
+        <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;" id="fb-ease-group">
+          ${EASE_RATING_OPTIONS.map(
+            (opt, idx) => `
+            <button type="button" class="choice-tile ${idx === 4 ? 'selected' : ''}" style="padding:8px 4px;text-align:center;font-size:0.74rem;font-weight:750;" data-action="pick-fb-chip" data-group="fb-ease-group" data-val="${escapeHtml(opt.val)}">
+              ${escapeHtml(opt.label)}
+            </button>
+          `
+          ).join('')}
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">2. How meaningful or useful is Swasth Sakhi for you or your family?</label>
         <div class="stack" style="gap:6px;" id="fb-meaning-group">
           ${MEANINGFULNESS_OPTIONS.map(
             (opt, idx) => `
@@ -720,7 +734,7 @@ function openFeedbackSheet() {
 
       <div class="grid-2 grid-2-responsive">
         <div class="field-group">
-          <label class="field-label" for="fb-action-intent">2. Would this change what you check next?</label>
+          <label class="field-label" for="fb-action-intent">3. Would this change what you check next?</label>
           <select id="fb-action-intent" class="select">
             ${ACTION_INTENT_OPTIONS.map(
               (o) => `<option value="${escapeHtml(o.id)}">${escapeHtml(o.label)}</option>`
@@ -728,7 +742,7 @@ function openFeedbackSheet() {
           </select>
         </div>
         <div class="field-group">
-          <label class="field-label" for="fb-task-area">3. Which task or page?</label>
+          <label class="field-label" for="fb-task-area">4. Which task or page?</label>
           <select id="fb-task-area" class="select">
             ${TASK_AREA_OPTIONS.map(
               (o) => `<option value="${escapeHtml(o.id)}" ${o.id === defaultArea ? 'selected' : ''}>${escapeHtml(o.label)}</option>`
@@ -738,7 +752,7 @@ function openFeedbackSheet() {
       </div>
 
       <div class="field-group">
-        <label class="field-label" for="fb-comment">4. Where did you pause, feel confused, or what would make it truly helpful?</label>
+        <label class="field-label" for="fb-comment">5. Where did you pause, feel confused, or what would make it truly helpful?</label>
         <textarea id="fb-comment" class="textarea" rows="3" placeholder="e.g. 'Home page was clear, but I got stuck on Step 2...' or 'Loved the free clinic badge!'"></textarea>
       </div>
 
@@ -1917,6 +1931,8 @@ document.addEventListener('submit', async (e) => {
     );
   } else if (e.target.id === 'user-feedback-form') {
     e.preventDefault();
+    const easeRating =
+      document.querySelector('#fb-ease-group .choice-tile.selected')?.getAttribute('data-val') || '5';
     const pickedMeaning =
       document.querySelector('#fb-meaning-group .choice-tile.selected')?.getAttribute('data-val') ||
       'very_meaningful';
@@ -1926,6 +1942,7 @@ document.addEventListener('submit', async (e) => {
     const contextMeta = document.getElementById('fb-context-meta')?.value || '';
 
     const payload = sanitizeFeedbackPayload({
+      easeRating,
       meaningfulness: pickedMeaning,
       actionIntent,
       taskArea,

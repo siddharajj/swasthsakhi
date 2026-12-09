@@ -1,20 +1,20 @@
 // Swasth Sakhi: Privacy-Safe User Testing & Meaningful-Value Feedback Module ($0)
-// Collects ONLY task usability & product-meaningfulness feedback plus non-identifying context
-// (current view, screen width, language code). NEVER attaches user names, ages, conditions, or lab numbers.
+// Collects ONLY task usability, 1-5 Ease rating & product-meaningfulness feedback plus non-identifying
+// context (current view, screen width, language code). NEVER attaches user names, ages, conditions, or lab numbers.
 
 import { clampString, scrubDirectIdentifiers } from './security.js';
 
-// Paste your Google Form `formResponse` URL and `entry.<id>` mappings here once created
-// (see USER_TESTING_PLAYBOOK.md for the 2-minute setup).
 export const FEEDBACK_CONFIG = {
-  googleFormActionUrl: '', // e.g. 'https://docs.google.com/forms/d/e/YOUR_FORM_ID/formResponse'
-  googleFormShareUrl: '', // Optional fallback link if user prefers opening Google Form in a new tab
+  googleFormActionUrl:
+    'https://docs.google.com/forms/d/e/1FAIpQLSf-8t3xcLKcam780j4U3gLs-8UbuZ1KMXSsaLKdPdBIMCoh6g/formResponse',
+  googleFormShareUrl: 'https://forms.gle/L1HoTqrsQyaUvtXx9',
   entries: {
-    meaningfulness: '', // e.g. 'entry.111111111'
-    actionIntent: '', // e.g. 'entry.222222222'
-    taskArea: '', // e.g. 'entry.333333333'
-    comment: '', // e.g. 'entry.444444444'
-    contextMeta: '' // e.g. 'entry.555555555'
+    easeRating: 'entry.857920290',
+    meaningfulness: 'entry.1573508555',
+    actionIntent: 'entry.1365688674',
+    taskArea: 'entry.1810469856',
+    comment: 'entry.48220884',
+    contextMeta: 'entry.1365182801'
   }
 };
 
@@ -36,18 +36,58 @@ export const TESTER_TASKS = [
   }
 ];
 
+export const EASE_RATING_OPTIONS = [
+  { val: '1', label: '1 · Confusing' },
+  { val: '2', label: '2' },
+  { val: '3', label: '3 · Okay' },
+  { val: '4', label: '4' },
+  { val: '5', label: '5 · Effortless' }
+];
+
 export const MEANINGFULNESS_OPTIONS = [
-  { id: 'very_meaningful', label: '🌟 Very meaningful, I would actually use this' },
-  { id: 'somewhat_useful', label: '👍 Somewhat useful for my family' },
-  { id: 'interesting_not_for_me', label: '🤷 Interesting, but probably wouldn’t use' },
-  { id: 'not_useful', label: '👎 Not useful right now' }
+  {
+    id: 'very_meaningful',
+    label: '🌟 Very meaningful, I would actually use this',
+    formValue: 'Very meaningful, I would actually use this'
+  },
+  {
+    id: 'somewhat_useful',
+    label: '👍 Somewhat useful for my family',
+    formValue: 'Somewhat useful for my family'
+  },
+  {
+    id: 'interesting_not_for_me',
+    label: "🤷 Interesting, but probably wouldn't use",
+    formValue: "Interesting, but probably wouldn't use"
+  },
+  {
+    id: 'not_useful',
+    label: '👎 Not useful right now',
+    formValue: 'Not useful right now'
+  }
 ];
 
 export const ACTION_INTENT_OPTIONS = [
-  { id: 'yes_book', label: 'Yes, makes me likely to check or book a test' },
-  { id: 'maybe_later', label: 'Maybe later / helpful reference' },
-  { id: 'already_doing', label: 'I already track these elsewhere' },
-  { id: 'no_change', label: 'No, wouldn’t change what I do' }
+  {
+    id: 'yes_book',
+    label: 'Yes, makes me likely to check or book a test',
+    formValue: 'Yes, makes me likely to check or book a test'
+  },
+  {
+    id: 'maybe_later',
+    label: 'Maybe later / helpful reference',
+    formValue: 'Maybe later / helpful reference'
+  },
+  {
+    id: 'already_doing',
+    label: 'I already track these elsewhere',
+    formValue: 'I already track these elsewhere'
+  },
+  {
+    id: 'no_change',
+    label: "No, wouldn't change what I do",
+    formValue: "No, wouldn't change what I do"
+  }
 ];
 
 export const TASK_AREA_OPTIONS = [
@@ -70,6 +110,7 @@ export function buildNonPiiContextTag({ mode, activeTab, lang, viewportWidth }) 
 }
 
 export function sanitizeFeedbackPayload(raw) {
+  const easeNum = Math.max(1, Math.min(5, Math.round(Number(raw?.easeRating) || 5)));
   const meaningfulnessObj =
     MEANINGFULNESS_OPTIONS.find((o) => o.id === raw?.meaningfulness) || MEANINGFULNESS_OPTIONS[0];
   const actionObj =
@@ -82,8 +123,9 @@ export function sanitizeFeedbackPayload(raw) {
 
   return {
     createdAt: new Date().toISOString(),
-    meaningfulness: meaningfulnessObj.label,
-    actionIntent: actionObj.label,
+    easeRating: String(easeNum),
+    meaningfulness: meaningfulnessObj.formValue,
+    actionIntent: actionObj.formValue,
     taskArea: areaObj.label,
     comment: cleanComment,
     contextMeta: cleanContext
@@ -93,6 +135,7 @@ export function sanitizeFeedbackPayload(raw) {
 export function formatFeedbackSummaryText(payload) {
   return [
     `Swasth Sakhi User Feedback`,
+    `• Ease of Use: ${payload.easeRating}/5`,
     `• Meaningful: ${payload.meaningfulness}`,
     `• Action Intent: ${payload.actionIntent}`,
     `• Area: ${payload.taskArea}`,
@@ -114,9 +157,9 @@ export function loadLocalFeedbackLog() {
 
 export function exportFeedbackCsv(list = loadLocalFeedbackLog()) {
   const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-  const header = ['Timestamp', 'Meaningfulness', 'ActionIntent', 'TaskArea', 'Comment', 'Context'].join(',');
+  const header = ['Timestamp', 'EaseRating', 'Meaningfulness', 'ActionIntent', 'TaskArea', 'Comment', 'Context'].join(',');
   const rows = list.map((r) =>
-    [r.createdAt, r.meaningfulness, r.actionIntent, r.taskArea, r.comment, r.contextMeta].map(esc).join(',')
+    [r.createdAt, r.easeRating || '', r.meaningfulness, r.actionIntent, r.taskArea, r.comment, r.contextMeta].map(esc).join(',')
   );
   return [header, ...rows].join('\n');
 }
@@ -135,7 +178,7 @@ export function isGoogleFormConfigured() {
     FEEDBACK_CONFIG.googleFormActionUrl &&
       FEEDBACK_CONFIG.googleFormActionUrl.startsWith('https://docs.google.com/forms/') &&
       FEEDBACK_CONFIG.entries.meaningfulness &&
-      FEEDBACK_CONFIG.entries.comment
+      FEEDBACK_CONFIG.entries.easeRating
   );
 }
 
@@ -152,6 +195,7 @@ export async function submitFeedbackToGoogleForm(payload) {
 
   const formBody = new URLSearchParams();
   const e = FEEDBACK_CONFIG.entries;
+  if (e.easeRating) formBody.append(e.easeRating, payload.easeRating);
   if (e.meaningfulness) formBody.append(e.meaningfulness, payload.meaningfulness);
   if (e.actionIntent) formBody.append(e.actionIntent, payload.actionIntent);
   if (e.taskArea) formBody.append(e.taskArea, payload.taskArea);
